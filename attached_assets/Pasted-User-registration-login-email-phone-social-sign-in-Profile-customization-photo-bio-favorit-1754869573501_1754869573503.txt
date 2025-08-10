@@ -1,0 +1,98 @@
+User registration/login (email, phone, social sign-in).
+
+
+Profile customization: photo, bio, favorite cuisines, location, and music snippet.
+
+
+Follow/unfollow users, food bloggers, critics, and influencers.
+
+
+Feed & Content Discovery
+Instagram-style main feed: scrollable posts with photos, videos, and carousels.
+
+
+Stories and Reels for short-form content, behind-the-scenes, and quick reviews.
+
+
+Curated sections for:
+
+
+Hidden gems
+
+
+Pop-up events and chef’s tables
+
+
+Trending dishes and restaurants
+
+
+Influencer/blogger spotlights
+
+
+Posting & Engagement
+Create posts with photos, videos, carousels (supporting music overlays).
+
+
+Tag locations, restaurants, and cuisines.
+
+
+Add hashtags, captions, and interactive stickers (AI-generated and custom).
+
+
+Comment, like, share, and save posts to collections.
+
+
+Comment section polls for audience engagement.
+
+
+Collab posts: allow multiple users to co-author posts and share engagement.
+
+
+Broadcast channels for influencers and businesses to send mass updates.
+
+
+Discovery & Search
+Advanced map search: filter by cuisine, event type, popularity, or proximity.
+
+
+Explore mode: AI-powered recommendations based on user preferences and trending spots.
+
+
+Search by hashtags, locations, users, restaurants, chefs and dish names.
+
+
+Video Reviews & Curated Content
+Platform for authentic customer video reviews.
+
+
+Sections for curated content from food bloggers, critics, and influencers.
+
+
+AI agent to help food bloggers generate engaging posts and articles (optional integration)6.
+
+
+Business & Event Features
+Business profiles for restaurants, pop-ups, and chefs.
+
+
+AI-driven marketing tools: featured promotions, exposure boosts, and analytics.
+
+
+Event creation and management: allow businesses to promote events, chef’s tables, and pop-ups.
+
+
+Personalization & AI
+AI-powered content and venue recommendations based on user preferences, history, and location.
+
+
+Mood-based dish suggestions (inspired by Menu Matcher app).
+
+
+Personalized notifications for new events, trending spots, and special offers.
+
+
+Accessibility & Moderation
+Alt text for images (manual and AI-generated).
+
+
+Content moderation tools for reporting and filtering inappropriate content.
