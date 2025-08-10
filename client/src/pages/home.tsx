@@ -1,0 +1,164 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { PostCard } from "@/components/PostCard";
+import { StoryCircle } from "@/components/StoryCircle";
+import { BottomNavigation } from "@/components/BottomNavigation";
+import { CreatePostModal } from "@/components/CreatePostModal";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import type { PostWithUser, StoryWithUser } from "@shared/schema";
+import { Camera, Heart, MessageCircle } from "lucide-react";
+
+export default function Home() {
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  // Redirect if not authenticated
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+  }, [isAuthenticated, authLoading, toast]);
+
+  const { data: posts, isLoading: postsLoading } = useQuery<PostWithUser[]>({
+    queryKey: ["/api/posts"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: stories, isLoading: storiesLoading } = useQuery<StoryWithUser[]>({
+    queryKey: ["/api/stories"],
+    enabled: isAuthenticated,
+  });
+
+  if (authLoading || !isAuthenticated) {
+    return <div className="min-h-screen bg-white" />;
+  }
+
+  return (
+    <div className="max-w-md mx-auto bg-white min-h-screen relative">
+      {/* Header */}
+      <header className="sticky top-0 bg-white border-b border-gray-200 z-50 px-4 py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Camera className="text-foodio-orange text-xl h-6 w-6" />
+            <h1 className="text-2xl font-bold text-foodio-dark">Foodio</h1>
+          </div>
+          <div className="flex items-center space-x-4">
+            <Heart className="text-xl text-gray-700 h-6 w-6" />
+            <MessageCircle className="text-xl text-gray-700 h-6 w-6" />
+          </div>
+        </div>
+      </header>
+
+      {/* Stories Section */}
+      <section className="bg-white border-b border-gray-100 py-4">
+        <div className="flex items-center space-x-4 px-4 overflow-x-auto scrollbar-hide">
+          {/* Your Story */}
+          <StoryCircle
+            user={user}
+            isYourStory={true}
+            onClick={() => setShowCreateModal(true)}
+          />
+          
+          {/* Other Stories */}
+          {storiesLoading ? (
+            <>
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex flex-col items-center min-w-max">
+                  <Skeleton className="w-16 h-16 rounded-full" />
+                  <Skeleton className="h-3 w-12 mt-1" />
+                </div>
+              ))}
+            </>
+          ) : (
+            stories?.map((story) => (
+              <StoryCircle
+                key={story.id}
+                user={story.user}
+                story={story}
+                isYourStory={false}
+              />
+            ))
+          )}
+        </div>
+      </section>
+
+      {/* Feed Section */}
+      <main className="pb-20">
+        {postsLoading ? (
+          <>
+            {[...Array(3)].map((_, i) => (
+              <article key={i} className="bg-white mb-6">
+                <div className="flex items-center space-x-3 px-4 py-3">
+                  <Skeleton className="w-8 h-8 rounded-full" />
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-2 w-32" />
+                  </div>
+                </div>
+                <Skeleton className="w-full aspect-square" />
+                <div className="px-4 py-3 space-y-2">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+              </article>
+            ))}
+          </>
+        ) : posts?.length === 0 ? (
+          <div className="text-center py-16 px-4">
+            <Camera className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No posts yet</h3>
+            <p className="text-gray-600 mb-6">
+              Start following people or create your first post to see content here.
+            </p>
+            <Button
+              onClick={() => setShowCreateModal(true)}
+              className="bg-foodio-orange hover:bg-foodio-orange-dark"
+            >
+              Create Your First Post
+            </Button>
+          </div>
+        ) : (
+          posts?.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              currentUserId={user?.id}
+            />
+          ))
+        )}
+      </main>
+
+      {/* Bottom Navigation */}
+      <BottomNavigation
+        currentUserId={user?.id}
+        onCreatePost={() => setShowCreateModal(true)}
+      />
+
+      {/* Create Post Modal */}
+      {showCreateModal && (
+        <CreatePostModal
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={() => {
+            setShowCreateModal(false);
+            // Invalidate posts query to refresh feed
+            // This will be handled by the modal component
+          }}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,312 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import {
+  ObjectStorageService,
+  ObjectNotFoundError,
+} from "./objectStorage";
+import { ObjectPermission } from "./objectAcl";
+import { insertPostSchema, insertStorySchema, insertCommentSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Object storage routes
+  app.get("/objects/:objectPath(*)", isAuthenticated, async (req, res) => {
+    const userId = req.user?.claims?.sub;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(
+        req.path,
+      );
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+        requestedPermission: ObjectPermission.READ,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+    res.json({ uploadURL });
+  });
+
+  // Posts routes
+  app.get("/api/posts", async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const posts = await storage.getPosts(userId);
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching posts:", error);
+      res.status(500).json({ message: "Failed to fetch posts" });
+    }
+  });
+
+  app.get("/api/posts/:id", async (req, res) => {
+    try {
+      const post = await storage.getPost(req.params.id);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      console.error("Error fetching post:", error);
+      res.status(500).json({ message: "Failed to fetch post" });
+    }
+  });
+
+  app.post("/api/posts", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const postData = insertPostSchema.parse({ ...req.body, userId });
+      
+      // Set ACL policy for the uploaded image
+      if (req.body.imageUrl) {
+        const objectStorageService = new ObjectStorageService();
+        await objectStorageService.trySetObjectEntityAclPolicy(
+          req.body.imageUrl,
+          {
+            owner: userId,
+            visibility: "public", // Posts are public
+          },
+        );
+      }
+
+      const post = await storage.createPost(postData);
+      const fullPost = await storage.getPost(post.id);
+      res.json(fullPost);
+    } catch (error) {
+      console.error("Error creating post:", error);
+      res.status(500).json({ message: "Failed to create post" });
+    }
+  });
+
+  app.delete("/api/posts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await storage.deletePost(req.params.id, userId);
+      res.json({ message: "Post deleted" });
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      res.status(500).json({ message: "Failed to delete post" });
+    }
+  });
+
+  // Stories routes
+  app.get("/api/stories", async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const stories = await storage.getActiveStories(userId);
+      res.json(stories);
+    } catch (error) {
+      console.error("Error fetching stories:", error);
+      res.status(500).json({ message: "Failed to fetch stories" });
+    }
+  });
+
+  app.post("/api/stories", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
+      const storyData = insertStorySchema.parse({ 
+        ...req.body, 
+        userId, 
+        expiresAt 
+      });
+
+      // Set ACL policy for the uploaded image
+      if (req.body.imageUrl) {
+        const objectStorageService = new ObjectStorageService();
+        await objectStorageService.trySetObjectEntityAclPolicy(
+          req.body.imageUrl,
+          {
+            owner: userId,
+            visibility: "public", // Stories are public
+          },
+        );
+      }
+
+      const story = await storage.createStory(storyData);
+      res.json(story);
+    } catch (error) {
+      console.error("Error creating story:", error);
+      res.status(500).json({ message: "Failed to create story" });
+    }
+  });
+
+  // Likes routes
+  app.post("/api/posts/:id/like", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isLiked = await storage.toggleLike(userId, req.params.id);
+      res.json({ isLiked });
+    } catch (error) {
+      console.error("Error toggling like:", error);
+      res.status(500).json({ message: "Failed to toggle like" });
+    }
+  });
+
+  // Comments routes
+  app.get("/api/posts/:id/comments", async (req, res) => {
+    try {
+      const comments = await storage.getComments(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/posts/:id/comments", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const commentData = insertCommentSchema.parse({
+        ...req.body,
+        userId,
+        postId: req.params.id,
+      });
+
+      const comment = await storage.createComment(commentData);
+      res.json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  app.delete("/api/comments/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await storage.deleteComment(req.params.id, userId);
+      res.json({ message: "Comment deleted" });
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+      res.status(500).json({ message: "Failed to delete comment" });
+    }
+  });
+
+  // Follows routes
+  app.post("/api/users/:id/follow", isAuthenticated, async (req, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const followingId = req.params.id;
+      
+      if (followerId === followingId) {
+        return res.status(400).json({ message: "Cannot follow yourself" });
+      }
+
+      const isFollowing = await storage.toggleFollow(followerId, followingId);
+      res.json({ isFollowing });
+    } catch (error) {
+      console.error("Error toggling follow:", error);
+      res.status(500).json({ message: "Failed to toggle follow" });
+    }
+  });
+
+  app.get("/api/users/:id/followers", async (req, res) => {
+    try {
+      const followers = await storage.getFollowers(req.params.id);
+      res.json(followers);
+    } catch (error) {
+      console.error("Error fetching followers:", error);
+      res.status(500).json({ message: "Failed to fetch followers" });
+    }
+  });
+
+  app.get("/api/users/:id/following", async (req, res) => {
+    try {
+      const following = await storage.getFollowing(req.params.id);
+      res.json(following);
+    } catch (error) {
+      console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Failed to fetch following" });
+    }
+  });
+
+  // Saves routes
+  app.post("/api/posts/:id/save", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isSaved = await storage.toggleSave(userId, req.params.id);
+      res.json({ isSaved });
+    } catch (error) {
+      console.error("Error toggling save:", error);
+      res.status(500).json({ message: "Failed to toggle save" });
+    }
+  });
+
+  app.get("/api/saved-posts", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const savedPosts = await storage.getSavedPosts(userId);
+      res.json(savedPosts);
+    } catch (error) {
+      console.error("Error fetching saved posts:", error);
+      res.status(500).json({ message: "Failed to fetch saved posts" });
+    }
+  });
+
+  // Search routes
+  app.get("/api/search/users", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ message: "Query parameter required" });
+      }
+
+      const users = await storage.searchUsers(query);
+      res.json(users);
+    } catch (error) {
+      console.error("Error searching users:", error);
+      res.status(500).json({ message: "Failed to search users" });
+    }
+  });
+
+  app.get("/api/search/posts", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      const cuisine = req.query.cuisine as string;
+      const location = req.query.location as string;
+
+      if (!query) {
+        return res.status(400).json({ message: "Query parameter required" });
+      }
+
+      const posts = await storage.searchPosts(query, cuisine, location);
+      res.json(posts);
+    } catch (error) {
+      console.error("Error searching posts:", error);
+      res.status(500).json({ message: "Failed to search posts" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

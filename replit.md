@@ -1,0 +1,76 @@
+# Foodio - Social Food Discovery Platform
+
+## Overview
+
+Foodio is a food-focused social media platform designed to help users discover culinary gems, connect with fellow food enthusiasts, and share their dining experiences. The application combines Instagram-style content sharing with food-specific features like restaurant tagging, cuisine categorization, and location-based discovery. Built as a modern full-stack web application, it features user authentication, real-time content feeds, story functionality, and comprehensive social interactions around food culture.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript for type safety and modern component development
+- **Routing**: Wouter for lightweight client-side routing with clean URL structures
+- **State Management**: TanStack Query for server state management, caching, and synchronization
+- **UI Framework**: Radix UI primitives with shadcn/ui components for accessible, customizable interface elements
+- **Styling**: Tailwind CSS with custom design tokens and responsive design patterns
+- **Build Tool**: Vite for fast development and optimized production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework for RESTful API endpoints
+- **Language**: TypeScript for consistent type safety across the full stack
+- **Database ORM**: Drizzle ORM for type-safe database operations and schema management
+- **Authentication**: Replit Auth integration with session-based authentication using OpenID Connect
+- **File Handling**: Uppy for client-side file uploads with Google Cloud Storage integration
+
+### Database Design
+- **Primary Database**: PostgreSQL with Neon serverless hosting for scalability
+- **Schema Management**: Drizzle Kit for migrations and schema evolution
+- **Core Entities**: 
+  - Users with profile customization (bio, location, favorite cuisines)
+  - Posts with image content, captions, location tags, and cuisine categories
+  - Stories with time-based expiration for ephemeral content
+  - Social interactions (likes, comments, follows, saves)
+  - Session management for authentication state
+
+### Authentication & Authorization
+- **Provider**: Replit Auth with OpenID Connect for secure, managed authentication
+- **Session Management**: PostgreSQL-backed sessions with configurable TTL
+- **Access Control**: Role-based permissions with middleware protection for authenticated routes
+- **Security**: HTTP-only cookies, CSRF protection, and secure session handling
+
+### File Storage & Media Management
+- **Storage Provider**: Google Cloud Storage for scalable object storage
+- **Upload Strategy**: Direct-to-cloud uploads with presigned URLs for performance
+- **Access Control**: Custom ACL system with granular permissions (read/write) based on user groups
+- **File Processing**: Uppy dashboard for drag-drop uploads, progress tracking, and error handling
+
+### API Design
+- **Architecture**: RESTful API with consistent response patterns and error handling
+- **Endpoints**: Organized by resource type (users, posts, stories, auth, object storage)
+- **Data Validation**: Zod schemas for request/response validation and type generation
+- **Error Handling**: Centralized error middleware with standardized error responses
+
+## External Dependencies
+
+### Cloud Services
+- **Neon Database**: Serverless PostgreSQL hosting with connection pooling and automatic scaling
+- **Google Cloud Storage**: Object storage for user-uploaded images and media files
+- **Replit Infrastructure**: Development environment, deployment platform, and authentication services
+
+### Key Libraries
+- **Database & ORM**: Drizzle ORM with Neon serverless adapter for PostgreSQL operations
+- **Authentication**: Replit Auth SDK with passport integration for session management
+- **File Uploads**: Uppy ecosystem (core, dashboard, AWS S3 adapter) for comprehensive file handling
+- **UI Components**: Radix UI primitives providing accessible, unstyled components
+- **State Management**: TanStack Query for server state, caching, and background synchronization
+- **Validation**: Zod for runtime type checking and schema validation
+- **Styling**: Tailwind CSS with PostCSS for utility-first styling approach
+
+### Development Tools
+- **Build System**: Vite with React plugin for fast development and optimized builds
+- **Type Checking**: TypeScript with strict configuration for compile-time safety
+- **Code Quality**: ESLint and Prettier for consistent code formatting and standards
+- **Development Server**: Express with Vite middleware for seamless full-stack development

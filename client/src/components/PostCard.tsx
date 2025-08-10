@@ -1,0 +1,288 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { PostWithUser } from "@shared/schema";
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, MapPin } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface PostCardProps {
+  post: PostWithUser;
+  currentUserId?: string;
+}
+
+export function PostCard({ post, currentUserId }: PostCardProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [showComments, setShowComments] = useState(false);
+  const [newComment, setNewComment] = useState("");
+
+  const likeMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/posts/${post.id}/like`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to like post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/posts/${post.id}/save`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to save post",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const commentMutation = useMutation({
+    mutationFn: async (content: string) => {
+      await apiRequest("POST", `/api/posts/${post.id}/comments`, { content });
+    },
+    onSuccess: () => {
+      setNewComment("");
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to add comment",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleLike = () => {
+    if (!currentUserId) return;
+    likeMutation.mutate();
+  };
+
+  const handleSave = () => {
+    if (!currentUserId) return;
+    saveMutation.mutate();
+  };
+
+  const handleComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUserId || !newComment.trim()) return;
+    commentMutation.mutate(newComment.trim());
+  };
+
+  return (
+    <article className="bg-white mb-6">
+      {/* Post Header */}
+      <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center space-x-3">
+          <img
+            src={post.user.profileImageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user.email}`}
+            alt={post.user.firstName || post.user.email || 'User'}
+            className="w-8 h-8 rounded-full object-cover"
+          />
+          <div>
+            <p className="font-semibold text-sm">
+              {post.user.firstName && post.user.lastName
+                ? `${post.user.firstName} ${post.user.lastName}`
+                : post.user.email
+              }
+            </p>
+            {(post.location || post.cuisine) && (
+              <div className="flex items-center space-x-1">
+                {post.location && (
+                  <>
+                    <MapPin className="h-3 w-3 text-gray-500" />
+                    <span className="text-xs text-gray-500">{post.location}</span>
+                  </>
+                )}
+                {post.location && post.cuisine && (
+                  <span className="text-xs text-gray-500">•</span>
+                )}
+                {post.cuisine && (
+                  <span className="text-xs text-gray-500">{post.cuisine}</span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <MoreHorizontal className="h-5 w-5 text-gray-600" />
+      </div>
+
+      {/* Post Image */}
+      <img
+        src={post.imageUrl}
+        alt={post.caption || 'Post'}
+        className="w-full aspect-square object-cover"
+      />
+
+      {/* Post Actions */}
+      <div className="px-4 py-3">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={handleLike}
+              disabled={likeMutation.isPending}
+              className="disabled:opacity-50"
+            >
+              <Heart
+                className={`h-6 w-6 ${
+                  post.isLiked
+                    ? "fill-red-500 text-red-500"
+                    : "text-gray-700 hover:text-red-500"
+                } transition-colors`}
+              />
+            </button>
+            <button onClick={() => setShowComments(!showComments)}>
+              <MessageCircle className="h-6 w-6 text-gray-700 hover:text-gray-600" />
+            </button>
+            <button>
+              <Send className="h-6 w-6 text-gray-700 hover:text-gray-600" />
+            </button>
+          </div>
+          <button
+            onClick={handleSave}
+            disabled={saveMutation.isPending}
+            className="disabled:opacity-50"
+          >
+            <Bookmark
+              className={`h-6 w-6 ${
+                post.isSaved
+                  ? "fill-gray-700 text-gray-700"
+                  : "text-gray-700 hover:text-gray-600"
+              } transition-colors`}
+            />
+          </button>
+        </div>
+
+        {/* Likes */}
+        <p className="font-semibold text-sm mb-2">
+          {post.likesCount} {post.likesCount === 1 ? "like" : "likes"}
+        </p>
+
+        {/* Caption */}
+        {post.caption && (
+          <div className="text-sm mb-2">
+            <span className="font-semibold">
+              {post.user.firstName && post.user.lastName
+                ? `${post.user.firstName} ${post.user.lastName}`
+                : post.user.email
+              }
+            </span>
+            <span className="ml-2">{post.caption}</span>
+          </div>
+        )}
+
+        {/* Hashtags */}
+        {post.hashtags && post.hashtags.length > 0 && (
+          <div className="text-sm mb-2">
+            {post.hashtags.map((hashtag, index) => (
+              <span key={index} className="text-foodio-orange mr-1">
+                #{hashtag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Comments Preview */}
+        {post.commentsCount > 0 && (
+          <button
+            onClick={() => setShowComments(!showComments)}
+            className="text-gray-500 text-sm mb-2"
+          >
+            View all {post.commentsCount} comments
+          </button>
+        )}
+
+        {/* Latest Comments */}
+        {post.comments.slice(0, 2).map((comment) => (
+          <div key={comment.id} className="text-sm mb-1">
+            <span className="font-semibold">
+              {comment.user.firstName && comment.user.lastName
+                ? `${comment.user.firstName} ${comment.user.lastName}`
+                : comment.user.email
+              }
+            </span>
+            <span className="ml-2">{comment.content}</span>
+          </div>
+        ))}
+
+        {/* Timestamp */}
+        <p className="text-xs text-gray-500 mb-2">
+          {formatDistanceToNow(new Date(post.createdAt!), { addSuffix: true })}
+        </p>
+
+        {/* Add Comment */}
+        {currentUserId && (
+          <form onSubmit={handleComment} className="flex items-center space-x-2 mt-2">
+            <Input
+              type="text"
+              placeholder="Add a comment..."
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              className="flex-1 border-0 p-0 text-sm focus-visible:ring-0"
+            />
+            {newComment.trim() && (
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                disabled={commentMutation.isPending}
+                className="text-foodio-orange hover:text-foodio-orange-dark p-0"
+              >
+                Post
+              </Button>
+            )}
+          </form>
+        )}
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,482 @@
+import {
+  users,
+  posts,
+  stories,
+  likes,
+  comments,
+  follows,
+  saves,
+  type User,
+  type UpsertUser,
+  type Post,
+  type InsertPost,
+  type PostWithUser,
+  type Story,
+  type InsertStory,
+  type StoryWithUser,
+  type Comment,
+  type InsertComment,
+  type Like,
+  type Follow,
+  type Save,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, sql, gt } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations (mandatory for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Posts operations
+  createPost(post: InsertPost): Promise<Post>;
+  getPosts(userId?: string): Promise<PostWithUser[]>;
+  getPost(id: string): Promise<PostWithUser | undefined>;
+  deletePost(id: string, userId: string): Promise<void>;
+  
+  // Stories operations
+  createStory(story: InsertStory): Promise<Story>;
+  getActiveStories(userId?: string): Promise<StoryWithUser[]>;
+  deleteExpiredStories(): Promise<void>;
+  
+  // Likes operations
+  toggleLike(userId: string, postId: string): Promise<boolean>;
+  getLike(userId: string, postId: string): Promise<Like | undefined>;
+  
+  // Comments operations
+  createComment(comment: InsertComment): Promise<Comment & { user: User }>;
+  getComments(postId: string): Promise<(Comment & { user: User })[]>;
+  deleteComment(id: string, userId: string): Promise<void>;
+  
+  // Follows operations
+  toggleFollow(followerId: string, followingId: string): Promise<boolean>;
+  isFollowing(followerId: string, followingId: string): Promise<boolean>;
+  getFollowers(userId: string): Promise<User[]>;
+  getFollowing(userId: string): Promise<User[]>;
+  
+  // Saves operations
+  toggleSave(userId: string, postId: string): Promise<boolean>;
+  getSavedPosts(userId: string): Promise<PostWithUser[]>;
+  
+  // Search operations
+  searchUsers(query: string): Promise<User[]>;
+  searchPosts(query: string, cuisine?: string, location?: string): Promise<PostWithUser[]>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Posts operations
+  async createPost(post: InsertPost): Promise<Post> {
+    const [newPost] = await db.insert(posts).values(post).returning();
+    return newPost;
+  }
+
+  async getPosts(userId?: string): Promise<PostWithUser[]> {
+    const postsWithUser = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.userId, users.id))
+      .orderBy(desc(posts.createdAt))
+      .limit(20);
+
+    // Get likes, comments, and saves for each post
+    const postsWithDetails = await Promise.all(
+      postsWithUser.map(async ({ post, user }) => {
+        const [postLikes, postComments, postSaves] = await Promise.all([
+          db.select().from(likes).where(eq(likes.postId, post.id)),
+          db
+            .select({
+              comment: comments,
+              user: users,
+            })
+            .from(comments)
+            .innerJoin(users, eq(comments.userId, users.id))
+            .where(eq(comments.postId, post.id))
+            .orderBy(desc(comments.createdAt))
+            .limit(3),
+          db.select().from(saves).where(eq(saves.postId, post.id)),
+        ]);
+
+        const isLiked = userId
+          ? postLikes.some((like) => like.userId === userId)
+          : false;
+        const isSaved = userId
+          ? postSaves.some((save) => save.userId === userId)
+          : false;
+
+        return {
+          ...post,
+          user,
+          likes: postLikes,
+          comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
+          saves: postSaves,
+          isLiked,
+          isSaved,
+        } as PostWithUser;
+      })
+    );
+
+    return postsWithDetails;
+  }
+
+  async getPost(id: string): Promise<PostWithUser | undefined> {
+    const [postWithUser] = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.userId, users.id))
+      .where(eq(posts.id, id));
+
+    if (!postWithUser) return undefined;
+
+    const { post, user } = postWithUser;
+
+    const [postLikes, postComments, postSaves] = await Promise.all([
+      db.select().from(likes).where(eq(likes.postId, post.id)),
+      db
+        .select({
+          comment: comments,
+          user: users,
+        })
+        .from(comments)
+        .innerJoin(users, eq(comments.userId, users.id))
+        .where(eq(comments.postId, post.id))
+        .orderBy(desc(comments.createdAt)),
+      db.select().from(saves).where(eq(saves.postId, post.id)),
+    ]);
+
+    return {
+      ...post,
+      user,
+      likes: postLikes,
+      comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
+      saves: postSaves,
+    } as PostWithUser;
+  }
+
+  async deletePost(id: string, userId: string): Promise<void> {
+    await db.delete(posts).where(and(eq(posts.id, id), eq(posts.userId, userId)));
+  }
+
+  // Stories operations
+  async createStory(story: InsertStory): Promise<Story> {
+    const [newStory] = await db.insert(stories).values(story).returning();
+    return newStory;
+  }
+
+  async getActiveStories(userId?: string): Promise<StoryWithUser[]> {
+    const activeStories = await db
+      .select({
+        story: stories,
+        user: users,
+      })
+      .from(stories)
+      .innerJoin(users, eq(stories.userId, users.id))
+      .where(gt(stories.expiresAt, new Date()))
+      .orderBy(desc(stories.createdAt));
+
+    return activeStories.map(({ story, user }) => ({
+      ...story,
+      user,
+    }));
+  }
+
+  async deleteExpiredStories(): Promise<void> {
+    await db.delete(stories).where(sql`${stories.expiresAt} < NOW()`);
+  }
+
+  // Likes operations
+  async toggleLike(userId: string, postId: string): Promise<boolean> {
+    const existingLike = await this.getLike(userId, postId);
+
+    if (existingLike) {
+      await db
+        .delete(likes)
+        .where(and(eq(likes.userId, userId), eq(likes.postId, postId)));
+      
+      await db
+        .update(posts)
+        .set({ likesCount: sql`${posts.likesCount} - 1` })
+        .where(eq(posts.id, postId));
+      
+      return false;
+    } else {
+      await db.insert(likes).values({ userId, postId });
+      
+      await db
+        .update(posts)
+        .set({ likesCount: sql`${posts.likesCount} + 1` })
+        .where(eq(posts.id, postId));
+      
+      return true;
+    }
+  }
+
+  async getLike(userId: string, postId: string): Promise<Like | undefined> {
+    const [like] = await db
+      .select()
+      .from(likes)
+      .where(and(eq(likes.userId, userId), eq(likes.postId, postId)));
+    return like;
+  }
+
+  // Comments operations
+  async createComment(comment: InsertComment): Promise<Comment & { user: User }> {
+    const [newComment] = await db.insert(comments).values(comment).returning();
+    
+    await db
+      .update(posts)
+      .set({ commentsCount: sql`${posts.commentsCount} + 1` })
+      .where(eq(posts.id, comment.postId));
+
+    const [commentWithUser] = await db
+      .select({
+        comment: comments,
+        user: users,
+      })
+      .from(comments)
+      .innerJoin(users, eq(comments.userId, users.id))
+      .where(eq(comments.id, newComment.id));
+
+    return { ...commentWithUser.comment, user: commentWithUser.user };
+  }
+
+  async getComments(postId: string): Promise<(Comment & { user: User })[]> {
+    const commentsWithUsers = await db
+      .select({
+        comment: comments,
+        user: users,
+      })
+      .from(comments)
+      .innerJoin(users, eq(comments.userId, users.id))
+      .where(eq(comments.postId, postId))
+      .orderBy(desc(comments.createdAt));
+
+    return commentsWithUsers.map(({ comment, user }) => ({ ...comment, user }));
+  }
+
+  async deleteComment(id: string, userId: string): Promise<void> {
+    const [comment] = await db.select().from(comments).where(eq(comments.id, id));
+    
+    if (comment && comment.userId === userId) {
+      await db.delete(comments).where(eq(comments.id, id));
+      
+      await db
+        .update(posts)
+        .set({ commentsCount: sql`${posts.commentsCount} - 1` })
+        .where(eq(posts.id, comment.postId));
+    }
+  }
+
+  // Follows operations
+  async toggleFollow(followerId: string, followingId: string): Promise<boolean> {
+    const isAlreadyFollowing = await this.isFollowing(followerId, followingId);
+
+    if (isAlreadyFollowing) {
+      await db
+        .delete(follows)
+        .where(
+          and(
+            eq(follows.followerId, followerId),
+            eq(follows.followingId, followingId)
+          )
+        );
+      return false;
+    } else {
+      await db.insert(follows).values({ followerId, followingId });
+      return true;
+    }
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const [follow] = await db
+      .select()
+      .from(follows)
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followingId, followingId)
+        )
+      );
+    return !!follow;
+  }
+
+  async getFollowers(userId: string): Promise<User[]> {
+    const followers = await db
+      .select({ user: users })
+      .from(follows)
+      .innerJoin(users, eq(follows.followerId, users.id))
+      .where(eq(follows.followingId, userId));
+
+    return followers.map(({ user }) => user);
+  }
+
+  async getFollowing(userId: string): Promise<User[]> {
+    const following = await db
+      .select({ user: users })
+      .from(follows)
+      .innerJoin(users, eq(follows.followingId, users.id))
+      .where(eq(follows.followerId, userId));
+
+    return following.map(({ user }) => user);
+  }
+
+  // Saves operations
+  async toggleSave(userId: string, postId: string): Promise<boolean> {
+    const [existingSave] = await db
+      .select()
+      .from(saves)
+      .where(and(eq(saves.userId, userId), eq(saves.postId, postId)));
+
+    if (existingSave) {
+      await db
+        .delete(saves)
+        .where(and(eq(saves.userId, userId), eq(saves.postId, postId)));
+      return false;
+    } else {
+      await db.insert(saves).values({ userId, postId });
+      return true;
+    }
+  }
+
+  async getSavedPosts(userId: string): Promise<PostWithUser[]> {
+    const savedPosts = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(saves)
+      .innerJoin(posts, eq(saves.postId, posts.id))
+      .innerJoin(users, eq(posts.userId, users.id))
+      .where(eq(saves.userId, userId))
+      .orderBy(desc(saves.createdAt));
+
+    return Promise.all(
+      savedPosts.map(async ({ post, user }) => {
+        const [postLikes, postComments, postSaves] = await Promise.all([
+          db.select().from(likes).where(eq(likes.postId, post.id)),
+          db
+            .select({
+              comment: comments,
+              user: users,
+            })
+            .from(comments)
+            .innerJoin(users, eq(comments.userId, users.id))
+            .where(eq(comments.postId, post.id))
+            .orderBy(desc(comments.createdAt))
+            .limit(3),
+          db.select().from(saves).where(eq(saves.postId, post.id)),
+        ]);
+
+        const isLiked = postLikes.some((like) => like.userId === userId);
+        const isSaved = true; // Since we're getting saved posts
+
+        return {
+          ...post,
+          user,
+          likes: postLikes,
+          comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
+          saves: postSaves,
+          isLiked,
+          isSaved,
+        } as PostWithUser;
+      })
+    );
+  }
+
+  // Search operations
+  async searchUsers(query: string): Promise<User[]> {
+    const searchResults = await db
+      .select()
+      .from(users)
+      .where(
+        sql`LOWER(${users.firstName}) LIKE ${'%' + query.toLowerCase() + '%'}
+        OR LOWER(${users.lastName}) LIKE ${'%' + query.toLowerCase() + '%'}
+        OR LOWER(${users.email}) LIKE ${'%' + query.toLowerCase() + '%'}`
+      )
+      .limit(10);
+
+    return searchResults;
+  }
+
+  async searchPosts(
+    query: string,
+    cuisine?: string,
+    location?: string
+  ): Promise<PostWithUser[]> {
+    let whereClause = sql`LOWER(${posts.caption}) LIKE ${'%' + query.toLowerCase() + '%'}`;
+
+    if (cuisine) {
+      whereClause = sql`${whereClause} AND LOWER(${posts.cuisine}) = ${cuisine.toLowerCase()}`;
+    }
+
+    if (location) {
+      whereClause = sql`${whereClause} AND LOWER(${posts.location}) LIKE ${'%' + location.toLowerCase() + '%'}`;
+    }
+
+    const searchResults = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.userId, users.id))
+      .where(whereClause)
+      .orderBy(desc(posts.createdAt))
+      .limit(20);
+
+    return Promise.all(
+      searchResults.map(async ({ post, user }) => {
+        const [postLikes, postComments, postSaves] = await Promise.all([
+          db.select().from(likes).where(eq(likes.postId, post.id)),
+          db
+            .select({
+              comment: comments,
+              user: users,
+            })
+            .from(comments)
+            .innerJoin(users, eq(comments.userId, users.id))
+            .where(eq(comments.postId, post.id))
+            .orderBy(desc(comments.createdAt))
+            .limit(3),
+          db.select().from(saves).where(eq(saves.postId, post.id)),
+        ]);
+
+        return {
+          ...post,
+          user,
+          likes: postLikes,
+          comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
+          saves: postSaves,
+        } as PostWithUser;
+      })
+    );
+  }
+}
+
+export const storage = new DatabaseStorage();
