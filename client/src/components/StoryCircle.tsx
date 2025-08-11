@@ -36,12 +36,14 @@ export function StoryCircle({ user, story, isYourStory, onClick }: StoryCirclePr
           )}
         </div>
       </div>
-      <span className="text-xs mt-1 text-gray-600 truncate max-w-[60px]">
-        {isYourStory
-          ? "Your Story"
-          : user?.firstName || user?.email || "User"
-        }
-      </span>
+      <div className="text-xs mt-1 text-gray-600 text-center max-w-[70px] leading-tight h-8 flex items-center justify-center">
+        <span className="break-words line-clamp-2">
+          {isYourStory
+            ? "Your Story"
+            : `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || user?.email || "User"
+          }
+        </span>
+      </div>
     </div>
   );
 }
