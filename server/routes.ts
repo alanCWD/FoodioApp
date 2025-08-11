@@ -8,6 +8,7 @@ import {
 } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { insertPostSchema, insertStorySchema, insertCommentSchema } from "@shared/schema";
+import { seedDatabase } from "./seedData";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -304,6 +305,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error searching posts:", error);
       res.status(500).json({ message: "Failed to search posts" });
+    }
+  });
+
+  // Development seed endpoint
+  app.post("/api/seed", async (req, res) => {
+    try {
+      if (process.env.NODE_ENV === "production") {
+        return res.status(403).json({ message: "Seeding not allowed in production" });
+      }
+      
+      await seedDatabase();
+      res.json({ message: "Database seeded successfully" });
+    } catch (error) {
+      console.error("Error seeding database:", error);
+      res.status(500).json({ message: "Failed to seed database" });
     }
   });
 
