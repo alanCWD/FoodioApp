@@ -328,14 +328,18 @@ export class DatabaseStorage implements IStorage {
       }];
     }
 
-    // Convert posts to story format for the curated story
-    return recentPosts.map(({ post, user }) => ({
+    // Convert posts to story format for the curated story - always use Foodio QR for the first story
+    return recentPosts.map(({ post, user }, index) => ({
       id: `curated-${post.id}`,
       userId: post.userId,
-      imageUrl: post.imageUrl,
+      imageUrl: index === 0 ? '/attached_assets/Foodio QR_1754952556280.png' : post.imageUrl,
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // Stories expire in 24 hours
       createdAt: post.createdAt,
-      user,
+      user: index === 0 ? {
+        ...user,
+        firstName: 'Foodio',
+        lastName: 'Victoria'
+      } : user,
     }));
   }
 
