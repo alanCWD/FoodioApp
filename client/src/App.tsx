@@ -9,6 +9,7 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import Profile from "@/pages/profile";
 import Search from "@/pages/search";
+import Admin from "@/pages/admin";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -25,6 +26,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/profile/:userId?" component={Profile} />
           <Route path="/search" component={Search} />
+          <Route path="/admin" component={Admin} />
           <Route component={NotFound} />
         </>
       )}

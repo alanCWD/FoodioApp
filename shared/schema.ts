@@ -8,6 +8,7 @@ import {
   text,
   integer,
   boolean,
+  numeric,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -177,6 +178,43 @@ export const savesRelations = relations(saves, ({ one }) => ({
 // Schema types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// City Instagram Settings table for multi-city expansion
+export const cityInstagramSettings = pgTable("city_instagram_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  cityName: varchar("city_name").notNull().unique(),
+  cityCode: varchar("city_code").notNull().unique(), // e.g., "vic", "van", "tor"
+  latitude: numeric("latitude").notNull(),
+  longitude: numeric("longitude").notNull(),
+  radiusKm: numeric("radius_km").notNull().default("50"),
+  instagramAccount: varchar("instagram_account").notNull(), // e.g., "@foodio.victoria"
+  instagramAppId: varchar("instagram_app_id"),
+  instagramAppSecret: varchar("instagram_app_secret"), 
+  instagramAccessToken: varchar("instagram_access_token"),
+  instagramBusinessId: varchar("instagram_business_id"),
+  facebookPageId: varchar("facebook_page_id"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type CityInstagramSettings = typeof cityInstagramSettings.$inferSelect;
+export type InsertCityInstagramSettings = typeof cityInstagramSettings.$inferInsert;
+export const insertCityInstagramSettingsSchema = createInsertSchema(cityInstagramSettings);
+
+// Admin users table for managing city settings
+export const adminUsers = pgTable("admin_users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  role: varchar("role").notNull().default("admin"), // admin, super_admin, city_manager
+  cityAccess: text("city_access").array(), // cities this admin can manage
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = typeof adminUsers.$inferInsert;
+export const insertAdminUserSchema = createInsertSchema(adminUsers);
 
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,

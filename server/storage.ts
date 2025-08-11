@@ -6,6 +6,8 @@ import {
   comments,
   follows,
   saves,
+  cityInstagramSettings,
+  adminUsers,
   type User,
   type UpsertUser,
   type Post,
@@ -19,6 +21,9 @@ import {
   type Like,
   type Follow,
   type Save,
+  type CityInstagramSettings,
+  type InsertCityInstagramSettings,
+  type AdminUser,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gt } from "drizzle-orm";
@@ -53,6 +58,13 @@ export interface IStorage {
   // Follows operations
   toggleFollow(followerId: string, followingId: string): Promise<boolean>;
   isFollowing(followerId: string, followingId: string): Promise<boolean>;
+  
+  // Admin operations
+  isUserAdmin(userId: string): Promise<boolean>;
+  getCityInstagramSettings(): Promise<CityInstagramSettings[]>;
+  createCityInstagramSettings(settings: InsertCityInstagramSettings): Promise<CityInstagramSettings>;
+  updateCityInstagramSettings(id: string, settings: Partial<CityInstagramSettings>): Promise<CityInstagramSettings>;
+  getCitySettingsByCode(cityCode: string): Promise<CityInstagramSettings | undefined>;
   getFollowers(userId: string): Promise<User[]>;
   getFollowing(userId: string): Promise<User[]>;
   
@@ -657,6 +669,43 @@ export class DatabaseStorage implements IStorage {
     );
 
     return postsWithDetails;
+  }
+
+  // Admin operations
+  async isUserAdmin(userId: string): Promise<boolean> {
+    const adminUser = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.userId, userId))
+      .limit(1);
+    return adminUser.length > 0;
+  }
+
+  async getCityInstagramSettings(): Promise<CityInstagramSettings[]> {
+    return await db.select().from(cityInstagramSettings).orderBy(cityInstagramSettings.cityName);
+  }
+
+  async createCityInstagramSettings(settings: InsertCityInstagramSettings): Promise<CityInstagramSettings> {
+    const [newSettings] = await db.insert(cityInstagramSettings).values(settings).returning();
+    return newSettings;
+  }
+
+  async updateCityInstagramSettings(id: string, settings: Partial<CityInstagramSettings>): Promise<CityInstagramSettings> {
+    const [updatedSettings] = await db
+      .update(cityInstagramSettings)
+      .set({ ...settings, updatedAt: new Date() })
+      .where(eq(cityInstagramSettings.id, id))
+      .returning();
+    return updatedSettings;
+  }
+
+  async getCitySettingsByCode(cityCode: string): Promise<CityInstagramSettings | undefined> {
+    const [settings] = await db
+      .select()
+      .from(cityInstagramSettings)
+      .where(and(eq(cityInstagramSettings.cityCode, cityCode), eq(cityInstagramSettings.isActive, true)))
+      .limit(1);
+    return settings;
   }
 }
 

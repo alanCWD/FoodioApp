@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { seedAdminData } from "./seedData";
 import {
   ObjectStorageService,
   ObjectNotFoundError,
@@ -424,11 +425,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Seeding not allowed in production" });
       }
       
-      await seedDatabase();
+      await seedAdminData();
       res.json({ message: "Database seeded successfully" });
     } catch (error) {
       console.error("Error seeding database:", error);
       res.status(500).json({ message: "Failed to seed database" });
+    }
+  });
+
+  // Admin routes
+  app.get('/api/admin/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isAdmin = await storage.isUserAdmin(userId);
+      res.json({ isAdmin });
+    } catch (error) {
+      console.error("Error checking admin status:", error);
+      res.status(500).json({ message: "Failed to check admin status" });
+    }
+  });
+
+  app.get('/api/admin/city-settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isAdmin = await storage.isUserAdmin(userId);
+      
+      if (!isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const citySettings = await storage.getCityInstagramSettings();
+      res.json(citySettings);
+    } catch (error) {
+      console.error("Error fetching city settings:", error);
+      res.status(500).json({ message: "Failed to fetch city settings" });
+    }
+  });
+
+  app.post('/api/admin/city-settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isAdmin = await storage.isUserAdmin(userId);
+      
+      if (!isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const citySettings = await storage.createCityInstagramSettings(req.body);
+      res.json(citySettings);
+    } catch (error) {
+      console.error("Error creating city settings:", error);
+      res.status(500).json({ message: "Failed to create city settings" });
+    }
+  });
+
+  app.put('/api/admin/city-settings/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const isAdmin = await storage.isUserAdmin(userId);
+      
+      if (!isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const citySettings = await storage.updateCityInstagramSettings(req.params.id, req.body);
+      res.json(citySettings);
+    } catch (error) {
+      console.error("Error updating city settings:", error);
+      res.status(500).json({ message: "Failed to update city settings" });
     }
   });
 
