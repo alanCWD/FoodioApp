@@ -304,7 +304,7 @@ export class DatabaseStorage implements IStorage {
       return [{
         id: 'victoria-landmark',
         userId: 'victoria',
-        imageUrl: 'https://images.unsplash.com/photo-1527694180515-e72c31451dd4?w=400&h=400&fit=crop',
+        imageUrl: '@assets/Foodio QR_1754952556280.png',
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -312,7 +312,7 @@ export class DatabaseStorage implements IStorage {
           email: null,
           firstName: 'Victoria',
           lastName: 'BC',
-          profileImageUrl: 'https://images.unsplash.com/photo-1527694180515-e72c31451dd4?w=150&h=150&fit=crop',
+          profileImageUrl: '@assets/Foodio QR_1754952556280.png',
           bio: null,
           location: 'Victoria, BC',
           latitude: '48.4284',

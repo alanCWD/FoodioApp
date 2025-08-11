@@ -234,7 +234,7 @@ export default function AdminPage() {
                 className="flex items-center space-x-2"
               >
                 <Camera className="h-4 w-4" />
-                <span>Instagram Clone</span>
+                <span>Foodio</span>
               </Button>
               <Button
                 variant="outline"
