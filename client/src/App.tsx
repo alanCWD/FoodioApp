@@ -10,6 +10,9 @@ import Home from "@/pages/home";
 import Profile from "@/pages/profile";
 import Search from "@/pages/search";
 import Admin from "@/pages/admin";
+import BusinessDirectory from "@/pages/business-directory";
+import BusinessProfile from "@/pages/business-profile";
+import CreateBusinessProfile from "@/pages/create-business-profile";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,6 +30,11 @@ function Router() {
           <Route path="/profile/:userId?" component={Profile} />
           <Route path="/search" component={Search} />
           <Route path="/admin" component={Admin} />
+          <Route path="/businesses" component={BusinessDirectory} />
+          <Route path="/business/:profileId">
+            {(params) => <BusinessProfile params={params} />}
+          </Route>
+          <Route path="/create-business-profile" component={CreateBusinessProfile} />
           <Route component={NotFound} />
         </>
       )}

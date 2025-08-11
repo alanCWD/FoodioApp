@@ -8,6 +8,7 @@ import {
   saves,
   cityInstagramSettings,
   adminUsers,
+  businessProfiles,
   type User,
   type UpsertUser,
   type Post,
@@ -24,6 +25,9 @@ import {
   type CityInstagramSettings,
   type InsertCityInstagramSettings,
   type AdminUser,
+  type BusinessProfile,
+  type InsertBusinessProfile,
+  type BusinessProfileWithUser,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gt } from "drizzle-orm";
@@ -78,6 +82,14 @@ export interface IStorage {
   
   // Location-based operations
   getPostsByLocation(userLocation?: { latitude: number; longitude: number }, radiusKm?: number): Promise<PostWithUser[]>;
+  
+  // Business profile operations
+  createBusinessProfile(profile: InsertBusinessProfile): Promise<BusinessProfile>;
+  getBusinessProfile(userId: string): Promise<BusinessProfile | undefined>;
+  getBusinessProfileById(id: string): Promise<BusinessProfileWithUser | undefined>;
+  updateBusinessProfile(id: string, profile: Partial<BusinessProfile>): Promise<BusinessProfile>;
+  getBusinessProfiles(limit?: number): Promise<BusinessProfileWithUser[]>;
+  searchBusinessProfiles(query: string): Promise<BusinessProfileWithUser[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -712,6 +724,95 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(cityInstagramSettings.cityCode, cityCode), eq(cityInstagramSettings.isActive, true)))
       .limit(1);
     return settings;
+  }
+
+  // Business profile operations
+  async createBusinessProfile(profile: InsertBusinessProfile): Promise<BusinessProfile> {
+    const [newProfile] = await db.insert(businessProfiles).values(profile).returning();
+    return newProfile;
+  }
+
+  async getBusinessProfile(userId: string): Promise<BusinessProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(businessProfiles)
+      .where(eq(businessProfiles.userId, userId))
+      .limit(1);
+    return profile;
+  }
+
+  async getBusinessProfileById(id: string): Promise<BusinessProfileWithUser | undefined> {
+    const [result] = await db
+      .select({
+        profile: businessProfiles,
+        user: users,
+      })
+      .from(businessProfiles)
+      .innerJoin(users, eq(businessProfiles.userId, users.id))
+      .where(eq(businessProfiles.id, id))
+      .limit(1);
+
+    if (!result) return undefined;
+
+    return {
+      ...result.profile,
+      user: result.user,
+    } as BusinessProfileWithUser;
+  }
+
+  async updateBusinessProfile(id: string, profile: Partial<BusinessProfile>): Promise<BusinessProfile> {
+    const [updatedProfile] = await db
+      .update(businessProfiles)
+      .set({ ...profile, updatedAt: new Date() })
+      .where(eq(businessProfiles.id, id))
+      .returning();
+    return updatedProfile;
+  }
+
+  async getBusinessProfiles(limit = 20): Promise<BusinessProfileWithUser[]> {
+    const results = await db
+      .select({
+        profile: businessProfiles,
+        user: users,
+      })
+      .from(businessProfiles)
+      .innerJoin(users, eq(businessProfiles.userId, users.id))
+      .where(eq(businessProfiles.isActive, true))
+      .orderBy(desc(businessProfiles.createdAt))
+      .limit(limit);
+
+    return results.map(({ profile, user }) => ({
+      ...profile,
+      user,
+    })) as BusinessProfileWithUser[];
+  }
+
+  async searchBusinessProfiles(query: string): Promise<BusinessProfileWithUser[]> {
+    const results = await db
+      .select({
+        profile: businessProfiles,
+        user: users,
+      })
+      .from(businessProfiles)
+      .innerJoin(users, eq(businessProfiles.userId, users.id))
+      .where(
+        and(
+          eq(businessProfiles.isActive, true),
+          sql`(
+            ${businessProfiles.businessName} ILIKE ${'%' + query + '%'} OR
+            ${businessProfiles.description} ILIKE ${'%' + query + '%'} OR
+            ${businessProfiles.cuisine} ILIKE ${'%' + query + '%'} OR
+            ${businessProfiles.address} ILIKE ${'%' + query + '%'}
+          )`
+        )
+      )
+      .orderBy(desc(businessProfiles.createdAt))
+      .limit(20);
+
+    return results.map(({ profile, user }) => ({
+      ...profile,
+      user,
+    })) as BusinessProfileWithUser[];
   }
 }
 

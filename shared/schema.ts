@@ -9,6 +9,7 @@ import {
   integer,
   boolean,
   numeric,
+  real,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -102,7 +103,7 @@ export const saves = pgTable("saves", {
 });
 
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   posts: many(posts),
   stories: many(stories),
   likes: many(likes),
@@ -110,12 +111,17 @@ export const usersRelations = relations(users, ({ many }) => ({
   following: many(follows, { relationName: "follower" }),
   followers: many(follows, { relationName: "following" }),
   saves: many(saves),
+  businessProfile: one(businessProfiles),
 }));
 
 export const postsRelations = relations(posts, ({ one, many }) => ({
   user: one(users, {
     fields: [posts.userId],
     references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [posts.userId],
+    references: [businessProfiles.userId],
   }),
   likes: many(likes),
   comments: many(comments),
@@ -178,6 +184,47 @@ export const savesRelations = relations(saves, ({ one }) => ({
 // Schema types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// Business profiles table for restaurants
+export const businessProfiles = pgTable("business_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  businessName: varchar("business_name").notNull(),
+  businessType: varchar("business_type").notNull(), // restaurant, cafe, food_truck, etc.
+  description: text("description"),
+  address: varchar("address"),
+  phone: varchar("phone"),
+  website: varchar("website"),
+  instagramHandle: varchar("instagram_handle"),
+  cuisine: varchar("cuisine"), // Same as posts cuisine
+  priceRange: varchar("price_range"), // $, $$, $$$, $$$$
+  hours: jsonb("hours"), // Operating hours as JSON
+  amenities: text("amenities").array(), // wifi, parking, outdoor_seating, etc.
+  profileImageUrl: varchar("profile_image_url"),
+  coverImageUrl: varchar("cover_image_url"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  isVerified: boolean("is_verified").default(false),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const businessProfileRelations = relations(businessProfiles, ({ one, many }) => ({
+  user: one(users, {
+    fields: [businessProfiles.userId],
+    references: [users.id],
+  }),
+  posts: many(posts),
+}));
+
+export type BusinessProfile = typeof businessProfiles.$inferSelect;
+export type InsertBusinessProfile = typeof businessProfiles.$inferInsert;
+export const insertBusinessProfileSchema = createInsertSchema(businessProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 // City Instagram Settings table for multi-city expansion
 export const cityInstagramSettings = pgTable("city_instagram_settings", {
@@ -254,5 +301,9 @@ export type PostWithUser = Post & {
 };
 
 export type StoryWithUser = Story & {
+  user: User;
+};
+
+export type BusinessProfileWithUser = BusinessProfile & {
   user: User;
 };

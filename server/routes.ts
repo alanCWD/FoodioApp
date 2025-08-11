@@ -9,7 +9,12 @@ import {
   ObjectNotFoundError,
 } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
-import { insertPostSchema, insertStorySchema, insertCommentSchema } from "@shared/schema";
+import { 
+  insertPostSchema, 
+  insertStorySchema, 
+  insertCommentSchema,
+  insertBusinessProfileSchema,
+} from "@shared/schema";
 import { seedDatabase } from "./seedData";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -503,6 +508,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating city settings:", error);
       res.status(500).json({ message: "Failed to update city settings" });
+    }
+  });
+
+  // Business profile routes
+  app.post('/api/business-profiles', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertBusinessProfileSchema.parse({
+        ...req.body,
+        userId,
+      });
+      
+      const profile = await storage.createBusinessProfile(validatedData);
+      res.json(profile);
+    } catch (error) {
+      console.error("Error creating business profile:", error);
+      res.status(400).json({ message: "Failed to create business profile" });
+    }
+  });
+
+  app.get('/api/business-profiles', async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const profiles = await storage.getBusinessProfiles(limit);
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching business profiles:", error);
+      res.status(500).json({ message: "Failed to fetch business profiles" });
+    }
+  });
+
+  app.get('/api/business-profiles/:id', async (req, res) => {
+    try {
+      const profile = await storage.getBusinessProfileById(req.params.id);
+      if (!profile) {
+        return res.status(404).json({ message: "Business profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching business profile:", error);
+      res.status(500).json({ message: "Failed to fetch business profile" });
+    }
+  });
+
+  app.get('/api/business-profiles/user/:userId', async (req, res) => {
+    try {
+      const profile = await storage.getBusinessProfile(req.params.userId);
+      if (!profile) {
+        return res.status(404).json({ message: "Business profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching business profile:", error);
+      res.status(500).json({ message: "Failed to fetch business profile" });
+    }
+  });
+
+  app.put('/api/business-profiles/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const profile = await storage.getBusinessProfileById(req.params.id);
+      
+      if (!profile || profile.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized to update this profile" });
+      }
+
+      const updatedProfile = await storage.updateBusinessProfile(req.params.id, req.body);
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error("Error updating business profile:", error);
+      res.status(400).json({ message: "Failed to update business profile" });
+    }
+  });
+
+  app.get('/api/search/business-profiles', async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ message: "Query parameter required" });
+      }
+
+      const profiles = await storage.searchBusinessProfiles(query);
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error searching business profiles:", error);
+      res.status(500).json({ message: "Failed to search business profiles" });
     }
   });
 
