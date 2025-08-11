@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { PostCard } from "@/components/PostCard";
 import { StoryCircle } from "@/components/StoryCircle";
+import { StoryModal } from "@/components/StoryModal";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { CreatePostModal } from "@/components/CreatePostModal";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ export default function Home() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showStoryModal, setShowStoryModal] = useState(false);
+  const [selectedStoryIndex, setSelectedStoryIndex] = useState(0);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -85,12 +88,16 @@ export default function Home() {
               ))}
             </>
           ) : (
-            stories?.map((story) => (
+            stories?.map((story, index) => (
               <div key={story.id} className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
                 <StoryCircle
                   user={story.user}
                   story={story}
                   isYourStory={false}
+                  onClick={() => {
+                    setSelectedStoryIndex(index);
+                    setShowStoryModal(true);
+                  }}
                 />
               </div>
             ))
@@ -160,6 +167,16 @@ export default function Home() {
             // Invalidate posts query to refresh feed
             // This will be handled by the modal component
           }}
+        />
+      )}
+
+      {/* Story Modal */}
+      {stories && (
+        <StoryModal
+          isOpen={showStoryModal}
+          onClose={() => setShowStoryModal(false)}
+          stories={stories}
+          initialStoryIndex={selectedStoryIndex}
         />
       )}
     </div>
