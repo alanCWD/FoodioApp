@@ -64,19 +64,21 @@ export default function Home() {
 
       {/* Stories Section */}
       <section className="bg-white border-b border-gray-100 py-4">
-        <div className="flex items-center space-x-4 px-4 overflow-x-auto scrollbar-hide">
+        <div className="flex items-center space-x-4 px-4 overflow-x-auto scrollbar-hide scroll-smooth" style={{ scrollSnapType: 'x mandatory' }}>
           {/* Your Story */}
-          <StoryCircle
-            user={user}
-            isYourStory={true}
-            onClick={() => setShowCreateModal(true)}
-          />
+          <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
+            <StoryCircle
+              user={user}
+              isYourStory={true}
+              onClick={() => setShowCreateModal(true)}
+            />
+          </div>
           
           {/* Other Stories */}
           {storiesLoading ? (
             <>
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex flex-col items-center min-w-max">
+                <div key={i} className="flex flex-col items-center min-w-max flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
                   <Skeleton className="w-16 h-16 rounded-full" />
                   <Skeleton className="h-3 w-12 mt-1" />
                 </div>
@@ -84,12 +86,13 @@ export default function Home() {
             </>
           ) : (
             stories?.map((story) => (
-              <StoryCircle
-                key={story.id}
-                user={story.user}
-                story={story}
-                isYourStory={false}
-              />
+              <div key={story.id} className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
+                <StoryCircle
+                  user={story.user}
+                  story={story}
+                  isYourStory={false}
+                />
+              </div>
             ))
           )}
         </div>
