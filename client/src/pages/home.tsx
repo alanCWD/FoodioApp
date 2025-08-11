@@ -92,7 +92,7 @@ export default function Home() {
                   </div>
                 </div>
                 <span className="text-xs mt-1 text-gray-600 truncate max-w-[60px]">
-                  Your Story
+                  Victoria
                 </span>
               </div>
             </div>

@@ -263,8 +263,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCuratedStory(): Promise<StoryWithUser[]> {
-    // Get posts from last 24 hours in Victoria, BC area for "Your Story"
-    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    // Get recent Victoria, BC posts for "Victoria" location story
     const victoriaLocation = { latitude: 48.4284, longitude: -123.3656 };
     
     const recentPosts = await db
@@ -275,7 +274,7 @@ export class DatabaseStorage implements IStorage {
       .from(posts)
       .innerJoin(users, eq(posts.userId, users.id))
       .where(
-        sql`${gt(posts.createdAt, twentyFourHoursAgo)} AND (
+        sql`(
           6371 * acos(
             cos(radians(${victoriaLocation.latitude})) * 
             cos(radians(CAST(${posts.latitude} AS FLOAT))) * 
@@ -287,6 +286,35 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(desc(posts.createdAt))
       .limit(10); // Top 10 most recent
+
+    // If no recent posts, create a Victoria landmark story
+    if (recentPosts.length === 0) {
+      return [{
+        id: 'victoria-landmark',
+        userId: 'victoria',
+        imageUrl: 'https://images.unsplash.com/photo-1527694180515-e72c31451dd4?w=400&h=400&fit=crop',
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: 'victoria',
+          email: null,
+          firstName: 'Victoria',
+          lastName: 'BC',
+          profileImageUrl: 'https://images.unsplash.com/photo-1527694180515-e72c31451dd4?w=150&h=150&fit=crop',
+          bio: null,
+          location: 'Victoria, BC',
+          latitude: '48.4284',
+          longitude: '-123.3656',
+          userType: 'location',
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      }];
+    }
 
     // Convert posts to story format for the curated story
     return recentPosts.map(({ post, user }) => ({
