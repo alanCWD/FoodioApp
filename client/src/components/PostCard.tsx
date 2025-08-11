@@ -222,9 +222,9 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
 
         {/* Hashtags */}
         {post.hashtags && post.hashtags.length > 0 && (
-          <div className="text-sm mb-2">
+          <div className="text-sm mb-2 flex flex-wrap gap-1">
             {post.hashtags.map((hashtag, index) => (
-              <span key={index} className="text-foodio-orange mr-1">
+              <span key={index} className="text-blue-600 whitespace-nowrap">
                 #{hashtag}
               </span>
             ))}
