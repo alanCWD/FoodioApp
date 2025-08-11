@@ -673,11 +673,13 @@ export class DatabaseStorage implements IStorage {
 
   // Admin operations
   async isUserAdmin(userId: string): Promise<boolean> {
+    console.log("Checking admin for userId:", userId);
     const adminUser = await db
       .select()
       .from(adminUsers)
       .where(eq(adminUsers.userId, userId))
       .limit(1);
+    console.log("Found admin users:", adminUser);
     return adminUser.length > 0;
   }
 

@@ -437,7 +437,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/status', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      console.log("Checking admin status for user:", userId);
       const isAdmin = await storage.isUserAdmin(userId);
+      console.log("Admin status result:", isAdmin);
       res.json({ isAdmin });
     } catch (error) {
       console.error("Error checking admin status:", error);

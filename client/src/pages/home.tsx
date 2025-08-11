@@ -66,6 +66,7 @@ export default function Home() {
           <div className="flex items-center space-x-4">
             <Heart className="text-xl text-gray-700 h-6 w-6" />
             <MessageCircle className="text-xl text-gray-700 h-6 w-6" />
+            <button onClick={() => window.location.href = '/admin'} className="text-xl text-gray-700 h-6 w-6">⚙️</button>
           </div>
         </div>
       </header>
