@@ -7,7 +7,26 @@ interface VendastaAuthConfig {
   apiUser: string;
   apiKey: string;
   baseUrl: string;
+  scopes: string[];
 }
+
+// Required OAuth scopes for Foodio integration
+const REQUIRED_SCOPES = [
+  // Minimal Scope Set (Essential)
+  'openid',
+  'business.read',
+  'business.locations.read', 
+  'business.contact.read',
+  'reviews.read',
+  
+  // Core Business Data Scopes
+  'business.profile.read',
+  'business.categories.read',
+  'business.tags.read',
+  'marketplace.categories.read',
+  'business.hours.read',
+  'business.availability.read'
+];
 
 interface VendastaBusinessProfile {
   id?: string;
@@ -19,6 +38,8 @@ interface VendastaBusinessProfile {
   country: string;
   latitude?: number;
   longitude?: number;
+  
+  // Contact Information (business.contact.read scope)
   contactEmail?: string;
   contactFirstName?: string;
   contactLastName?: string;
@@ -26,17 +47,39 @@ interface VendastaBusinessProfile {
   email?: string;
   cellNumber?: string;
   faxNumber?: string;
+  website?: string;
+  
+  // Business Profile (business.profile.read scope)
   description?: string;
   shortDescription?: string;
-  website?: string;
+  
+  // Categories & Tags (business.categories.read, business.tags.read)
+  SEOCategory?: string[];
+  businessCategories?: string[];
+  tags?: string[];
+  cuisineType?: string;
+  
+  // Hours & Availability (business.hours.read, business.availability.read)
+  hoursOfOperationJson?: any;
+  isCurrentlyOpen?: boolean;
+  availability?: string;
+  
+  // Social Media
   facebookUrl?: string;
   instagramUrl?: string;
   linkedinUrl?: string;
-  hoursOfOperationJson?: any;
-  SEOCategory?: string[];
+  
+  // Services & Payment
   servicesOffered?: string[];
   paymentMethods?: string[];
   brandsCarried?: string[];
+  
+  // Reviews (reviews.read scope)
+  averageRating?: number;
+  reviewCount?: number;
+  reviews?: any[];
+  
+  // System fields
   customerIdentifier?: string;
   marketId?: string;
 }
@@ -61,10 +104,11 @@ export class VendastaApiService {
       apiUser: process.env.VENDASTA_API_USER || '',
       apiKey: process.env.VENDASTA_API_KEY || '',
       baseUrl: process.env.VENDASTA_API_BASE_URL || 'https://business-center-api.vendasta.com',
+      scopes: REQUIRED_SCOPES,
     };
 
     if (!this.config.apiUser || !this.config.apiKey) {
-      throw new Error('Vendasta API credentials not configured. Please set VENDASTA_API_USER and VENDASTA_API_KEY environment variables.');
+      console.warn('Vendasta API credentials not configured. Set VENDASTA_API_USER and VENDASTA_API_KEY to enable real business data.');
     }
   }
 
@@ -283,15 +327,37 @@ export class VendastaApiService {
       description: vendastaData.description,
       address: `${vendastaData.address}${vendastaData.address2 ? ', ' + vendastaData.address2 : ''}, ${vendastaData.city}, ${vendastaData.state}`,
       phone: vendastaData.contactPhoneNumber || vendastaData.cellNumber,
-      website: vendastaData.email ? `mailto:${vendastaData.email}` : undefined,
-      cuisine: vendastaData.SEOCategory?.[0] || 'Restaurant',
-      priceRange: 'moderate', // Default - would need mapping logic
+      website: vendastaData.website || (vendastaData.email ? `mailto:${vendastaData.email}` : undefined),
+      
+      // Cuisine mapping from categories/tags
+      cuisine: vendastaData.cuisineType || 
+               vendastaData.businessCategories?.[0] || 
+               vendastaData.SEOCategory?.[0] || 
+               'Restaurant',
+      
+      // Map price range from tags or default
+      priceRange: this.mapPriceRange(vendastaData.tags),
+      
+      // Location data
       latitude: vendastaData.latitude,
       longitude: vendastaData.longitude,
+      
+      // Hours and availability
       hours: vendastaData.hoursOfOperationJson ? JSON.stringify(vendastaData.hoursOfOperationJson) : undefined,
+      isCurrentlyOpen: vendastaData.isCurrentlyOpen,
+      availability: vendastaData.availability,
+      
+      // Reviews and ratings
+      averageRating: vendastaData.averageRating,
+      reviewCount: vendastaData.reviewCount,
+      
+      // System fields
       isActive: true,
-      // Additional fields from Vendasta
       vendastaAccountId: vendastaData.id,
+      
+      // Enhanced data from Vendasta scopes
+      categories: vendastaData.businessCategories,
+      tags: vendastaData.tags,
       services: vendastaData.servicesOffered,
       paymentMethods: vendastaData.paymentMethods,
       socialMedia: {
@@ -299,7 +365,39 @@ export class VendastaApiService {
         instagram: vendastaData.instagramUrl,
         linkedin: vendastaData.linkedinUrl,
       },
+      
+      // Contact details
+      contactInfo: {
+        email: vendastaData.email,
+        phone: vendastaData.contactPhoneNumber,
+        cellPhone: vendastaData.cellNumber,
+        fax: vendastaData.faxNumber,
+        contactPerson: vendastaData.contactFirstName && vendastaData.contactLastName 
+          ? `${vendastaData.contactFirstName} ${vendastaData.contactLastName}` 
+          : undefined,
+      }
     };
+  }
+
+  /**
+   * Map Vendasta tags to price range
+   */
+  private mapPriceRange(tags?: string[]): string {
+    if (!tags) return 'moderate';
+    
+    const tagString = tags.join(' ').toLowerCase();
+    
+    if (tagString.includes('budget') || tagString.includes('cheap') || tagString.includes('$')) {
+      return 'budget';
+    }
+    if (tagString.includes('fine dining') || tagString.includes('upscale') || tagString.includes('$$$$')) {
+      return 'fine_dining';
+    }
+    if (tagString.includes('expensive') || tagString.includes('$$$')) {
+      return 'upscale';
+    }
+    
+    return 'moderate';
   }
 
   /**

@@ -21,10 +21,28 @@ VENDASTA_API_KEY=your_api_key
 VENDASTA_API_BASE_URL=https://business-center-api.vendasta.com
 ```
 
+### Required OAuth Scopes for Foodio:
+
+#### Minimal Scope Set (Essential):
+- `openid` - Basic authentication
+- `business.read` - Basic business information  
+- `business.locations.read` - Restaurant addresses
+- `business.contact.read` - Phone/website info
+- `reviews.read` - Customer reviews
+
+#### Core Business Data Scopes (High Priority):
+- `business.profile.read` - Detailed business profiles
+- `business.categories.read` - Business category information
+- `business.tags.read` - Business tags and labels
+- `marketplace.categories.read` - Marketplace category data
+- `business.hours.read` - Operating hours and schedules
+- `business.availability.read` - Current availability status
+
 ### Getting API Access:
 1. Sign up at https://partners.vendasta.com/
-2. Request API access through their developer portal
+2. Request API access with the scopes listed above
 3. Configure market ID for Victoria, BC region
+4. Request access to restaurant/food business data in Victoria area
 
 ## Implementation Status
 
@@ -158,12 +176,42 @@ Vendasta fields → Foodio fields:
 3. **Test Connection**: Verify API access works with Victoria, BC data
 4. **Update Routes**: Replace internal business profile routes with Vendasta integration
 
+## Data Available with Confirmed Scopes
+
+### ✅ Business Profile Information
+- Restaurant names, descriptions, addresses
+- Detailed business profiles and classifications
+- Contact information (phone, email, website)
+
+### ✅ Location & Hours Data  
+- Precise restaurant locations and addresses
+- Operating hours and current availability status
+- Real-time open/closed status
+
+### ✅ Categories & Classification
+- Business categories and cuisine types
+- Tags and labels for filtering
+- Marketplace category integration
+
+### ✅ Customer Reviews
+- Review ratings and counts
+- Customer feedback data
+- Reputation information
+
 ## Expected Outcomes
 
-✅ **Authentic Business Data**: Real restaurants and food businesses in Victoria  
-✅ **Reduced Maintenance**: No need to manually manage business profiles  
-✅ **Enhanced User Experience**: More complete, accurate business information  
-✅ **Scalability**: Easy expansion to other cities using Vendasta's data  
-✅ **Professional Integration**: Leverage enterprise-grade business data platform  
+✅ **Authentic Business Data**: Real restaurants verified through Vendasta's platform  
+✅ **Rich Business Profiles**: Complete contact, hours, categories, and review data  
+✅ **Real-Time Information**: Current availability and operating status  
+✅ **Enhanced Discovery**: Advanced filtering by cuisine, ratings, and business type  
+✅ **Reduced Maintenance**: No manual business profile creation needed  
+✅ **Scalable Platform**: Easy expansion to other cities using Vendasta's database  
 
-Would you like me to proceed with updating the routes once you have the Vendasta API credentials, or would you prefer to get the credentials first and test the connection?
+## Next Steps
+
+1. **Request API Access**: Contact Vendasta with the confirmed scope requirements above
+2. **Set Environment Variables**: Add credentials once received from Vendasta
+3. **Test Integration**: Verify Victoria, BC restaurant data availability
+4. **Deploy Enhanced Features**: Launch with real business data instead of manual profiles
+
+The integration is fully designed and ready to activate once you receive the API credentials from Vendasta.
