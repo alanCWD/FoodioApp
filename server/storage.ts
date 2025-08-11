@@ -32,6 +32,7 @@ export interface IStorage {
   createPost(post: InsertPost): Promise<Post>;
   getPosts(userId?: string): Promise<PostWithUser[]>;
   getPost(id: string): Promise<PostWithUser | undefined>;
+  getUserPosts(userId: string, currentUserId?: string): Promise<PostWithUser[]>;
   deletePost(id: string, userId: string): Promise<void>;
   
   // Stories operations
@@ -177,6 +178,57 @@ export class DatabaseStorage implements IStorage {
       comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
       saves: postSaves,
     } as PostWithUser;
+  }
+
+  async getUserPosts(userId: string, currentUserId?: string): Promise<PostWithUser[]> {
+    const userPosts = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.userId, users.id))
+      .where(eq(posts.userId, userId))
+      .orderBy(desc(posts.createdAt));
+
+    // Get likes, comments, and saves for each post
+    const postsWithDetails = await Promise.all(
+      userPosts.map(async ({ post, user }) => {
+        const [postLikes, postComments, postSaves] = await Promise.all([
+          db.select().from(likes).where(eq(likes.postId, post.id)),
+          db
+            .select({
+              comment: comments,
+              user: users,
+            })
+            .from(comments)
+            .innerJoin(users, eq(comments.userId, users.id))
+            .where(eq(comments.postId, post.id))
+            .orderBy(desc(comments.createdAt))
+            .limit(3),
+          db.select().from(saves).where(eq(saves.postId, post.id)),
+        ]);
+
+        const isLiked = currentUserId
+          ? postLikes.some((like) => like.userId === currentUserId)
+          : false;
+        const isSaved = currentUserId
+          ? postSaves.some((save) => save.userId === currentUserId)
+          : false;
+
+        return {
+          ...post,
+          user,
+          likes: postLikes,
+          comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
+          saves: postSaves,
+          isLiked,
+          isSaved,
+        } as PostWithUser;
+      })
+    );
+
+    return postsWithDetails;
   }
 
   async deletePost(id: string, userId: string): Promise<void> {

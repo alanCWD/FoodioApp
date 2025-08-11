@@ -123,18 +123,23 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
       {/* Post Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center space-x-3">
-          <img
-            src={post.user.profileImageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user.email}`}
-            alt={post.user.firstName || post.user.email || 'User'}
-            className="w-8 h-8 rounded-full object-cover"
-          />
+          <button onClick={() => window.location.href = `/profile/${post.user.id}`}>
+            <img
+              src={post.user.profileImageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${post.user.email}`}
+              alt={post.user.firstName || post.user.email || 'User'}
+              className="w-8 h-8 rounded-full object-cover hover:ring-2 hover:ring-gray-300 transition-all"
+            />
+          </button>
           <div>
-            <p className="font-semibold text-sm">
+            <button 
+              onClick={() => window.location.href = `/profile/${post.user.id}`}
+              className="font-semibold text-sm hover:text-gray-600 transition-colors"
+            >
               {post.user.firstName && post.user.lastName
                 ? `${post.user.firstName} ${post.user.lastName}`
                 : post.user.email
               }
-            </p>
+            </button>
             {(post.location || post.cuisine) && (
               <div className="flex items-center space-x-1">
                 {post.location && (
@@ -210,12 +215,15 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
         {/* Caption */}
         {post.caption && (
           <div className="text-sm mb-2">
-            <span className="font-semibold">
+            <button 
+              onClick={() => window.location.href = `/profile/${post.user.id}`}
+              className="font-semibold hover:text-gray-600 transition-colors"
+            >
               {post.user.firstName && post.user.lastName
                 ? `${post.user.firstName} ${post.user.lastName}`
                 : post.user.email
               }
-            </span>
+            </button>
             <span className="ml-2">{post.caption}</span>
           </div>
         )}
@@ -244,12 +252,15 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
         {/* Latest Comments */}
         {post.comments.slice(0, 2).map((comment) => (
           <div key={comment.id} className="text-sm mb-1">
-            <span className="font-semibold">
+            <button 
+              onClick={() => window.location.href = `/profile/${comment.user.id}`}
+              className="font-semibold hover:text-gray-600 transition-colors"
+            >
               {comment.user.firstName && comment.user.lastName
                 ? `${comment.user.firstName} ${comment.user.lastName}`
                 : comment.user.email
               }
-            </span>
+            </button>
             <span className="ml-2">{comment.content}</span>
           </div>
         ))}

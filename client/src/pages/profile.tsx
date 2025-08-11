@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import type { User, PostWithUser } from "@shared/schema";
-import { Grid3X3, Settings, ArrowLeft } from "lucide-react";
+import { Grid3X3, Settings, ArrowLeft, Heart, MessageCircle } from "lucide-react";
 
 export default function Profile() {
   const { userId } = useParams<{ userId?: string }>();
@@ -183,10 +183,12 @@ export default function Profile() {
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center">
                   <div className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center space-x-4">
                     <div className="flex items-center space-x-1">
-                      <span className="text-sm font-semibold">{post.likesCount}</span>
+                      <Heart className="h-5 w-5 fill-white" />
+                      <span className="text-sm font-semibold">{post.likesCount || 0}</span>
                     </div>
                     <div className="flex items-center space-x-1">
-                      <span className="text-sm font-semibold">{post.commentsCount}</span>
+                      <MessageCircle className="h-5 w-5 fill-white" />
+                      <span className="text-sm font-semibold">{post.commentsCount || 0}</span>
                     </div>
                   </div>
                 </div>
