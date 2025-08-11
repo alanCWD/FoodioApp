@@ -278,10 +278,10 @@ export class DatabaseStorage implements IStorage {
         sql`${gt(posts.createdAt, twentyFourHoursAgo)} AND (
           6371 * acos(
             cos(radians(${victoriaLocation.latitude})) * 
-            cos(radians(${posts.latitude})) * 
-            cos(radians(${posts.longitude}) - radians(${victoriaLocation.longitude})) + 
+            cos(radians(CAST(${posts.latitude} AS FLOAT))) * 
+            cos(radians(CAST(${posts.longitude} AS FLOAT)) - radians(${victoriaLocation.longitude})) + 
             sin(radians(${victoriaLocation.latitude})) * 
-            sin(radians(${posts.latitude}))
+            sin(radians(CAST(${posts.latitude} AS FLOAT)))
           )
         ) <= 50`
       )
@@ -590,10 +590,10 @@ export class DatabaseStorage implements IStorage {
         sql`(
           6371 * acos(
             cos(radians(${userLocation.latitude})) * 
-            cos(radians(${posts.latitude})) * 
-            cos(radians(${posts.longitude}) - radians(${userLocation.longitude})) + 
+            cos(radians(CAST(${posts.latitude} AS FLOAT))) * 
+            cos(radians(CAST(${posts.longitude} AS FLOAT)) - radians(${userLocation.longitude})) + 
             sin(radians(${userLocation.latitude})) * 
-            sin(radians(${posts.latitude}))
+            sin(radians(CAST(${posts.latitude} AS FLOAT)))
           )
         ) <= ${radiusKm}`
       )

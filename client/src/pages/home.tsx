@@ -167,7 +167,7 @@ export default function Home() {
             <PostCard
               key={post.id}
               post={post}
-              currentUserId={user?.id}
+              currentUserId={user?.id || ""}
             />
           ))
         )}
@@ -175,7 +175,7 @@ export default function Home() {
 
       {/* Bottom Navigation */}
       <BottomNavigation
-        currentUserId={user?.id}
+        currentUserId={user?.id || ""}
         onCreatePost={() => setShowCreateModal(true)}
       />
 
