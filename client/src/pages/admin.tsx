@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { Settings, MapPin, Instagram, Plus, Edit2, Save, X } from "lucide-react";
+import { Settings, MapPin, Instagram, Plus, Edit2, Save, X, Home, LogOut, Camera } from "lucide-react";
 import type { CityInstagramSettings, InsertCityInstagramSettings } from "@shared/schema";
 
 interface CitySettingsFormData {
@@ -67,14 +67,14 @@ export default function AdminPage() {
   }, [isAuthenticated, isLoading, toast]);
 
   // Fetch city Instagram settings
-  const { data: citySettings, isLoading: settingsLoading } = useQuery({
+  const { data: citySettings, isLoading: settingsLoading } = useQuery<CityInstagramSettings[]>({
     queryKey: ["/api/admin/city-settings"],
     enabled: isAuthenticated,
     retry: false,
   });
 
   // Fetch admin status
-  const { data: adminStatus } = useQuery({
+  const { data: adminStatus } = useQuery<{ isAdmin: boolean }>({
     queryKey: ["/api/admin/status"],
     enabled: isAuthenticated,
     retry: false,
@@ -164,7 +164,7 @@ export default function AdminPage() {
       instagramAccessToken: city.instagramAccessToken || "",
       instagramBusinessId: city.instagramBusinessId || "",
       facebookPageId: city.facebookPageId || "",
-      isActive: city.isActive,
+      isActive: city.isActive ?? true,
     });
   }
 
@@ -217,24 +217,66 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-6xl">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Settings className="h-8 w-8" />
-            Foodio Admin Panel
-          </h1>
-          <p className="text-gray-600 mt-1">
-            Manage Instagram settings for each city expansion
-          </p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Navigation Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Settings className="h-8 w-8 text-blue-600" />
+              <h1 className="text-2xl font-bold text-gray-900">Foodio Admin Panel</h1>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.location.href = '/'}
+                className="flex items-center space-x-2"
+              >
+                <Camera className="h-4 w-4" />
+                <span>Instagram Clone</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.location.href = '/'}
+                className="flex items-center space-x-2"
+              >
+                <Home className="h-4 w-4" />
+                <span>Home</span>
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => window.location.href = '/api/logout'}
+                className="flex items-center space-x-2"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </Button>
+            </div>
+          </div>
         </div>
-        <Button onClick={() => setShowAddForm(true)} className="flex items-center gap-2">
-          <Plus className="h-4 w-4" />
-          Add City
-        </Button>
-      </div>
+      </header>
 
-      <Tabs defaultValue="cities" className="space-y-6">
+      <div className="container mx-auto p-6 max-w-6xl">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-3xl font-bold flex items-center gap-2">
+              <Settings className="h-8 w-8" />
+              City Management
+            </h1>
+            <p className="text-gray-600 mt-1">
+              Manage Instagram settings for each city expansion
+            </p>
+          </div>
+          <Button onClick={() => setShowAddForm(true)} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add City
+          </Button>
+        </div>
+
+        <Tabs defaultValue="cities" className="space-y-6">
         <TabsList>
           <TabsTrigger value="cities">City Settings</TabsTrigger>
           <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -515,7 +557,8 @@ export default function AdminPage() {
             </div>
           </div>
         </TabsContent>
-      </Tabs>
+        </Tabs>
+      </div>
     </div>
   );
 }
