@@ -132,6 +132,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get curated "Your Story" - posts from last 24 hours, top 10 most recent
+  app.get("/api/curated-story", async (req, res) => {
+    try {
+      const curatedStory = await storage.getCuratedStory();
+      res.json(curatedStory);
+    } catch (error) {
+      console.error("Error fetching curated story:", error);
+      res.status(500).json({ message: "Failed to fetch curated story" });
+    }
+  });
+
   app.post("/api/stories", isAuthenticated, async (req, res) => {
     try {
       const userId = req.user.claims.sub;

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Foodio is a food-focused social media platform designed to help users discover culinary gems, connect with fellow food enthusiasts, and share their dining experiences. The application combines Instagram-style content sharing with food-specific features like restaurant tagging, cuisine categorization, and location-based discovery. Built as a modern full-stack web application, it features user authentication, real-time content feeds, story functionality, and comprehensive social interactions around food culture.
+Foodio is a location-based food discovery platform that connects local F&B businesses with the foodie community. Unlike Instagram, Foodio's feed and user database are location-dependent, promoting restaurants, dishes, and special foodie events. The platform enables content curation by both the foodie community and local businesses, with seamless Instagram integration - business posts automatically sync to their connected Instagram accounts. Features include location-based discovery, curated stories from recent posts, Instagram-style interface, and direct links to business Instagram pages.
 
 ## User Preferences
 

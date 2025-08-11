@@ -45,6 +45,11 @@ export default function Home() {
     enabled: isAuthenticated,
   });
 
+  const { data: curatedStory, isLoading: curatedStoryLoading } = useQuery<StoryWithUser[]>({
+    queryKey: ["/api/curated-story"],
+    enabled: isAuthenticated,
+  });
+
   if (authLoading || !isAuthenticated) {
     return <div className="min-h-screen bg-white" />;
   }
@@ -68,14 +73,30 @@ export default function Home() {
       {/* Stories Section */}
       <section className="bg-white border-b border-gray-100 py-4">
         <div className="flex items-center space-x-4 px-4 overflow-x-auto scrollbar-hide scroll-smooth" style={{ scrollSnapType: 'x mandatory' }}>
-          {/* Your Story */}
-          <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
-            <StoryCircle
-              user={user}
-              isYourStory={true}
-              onClick={() => setShowCreateModal(true)}
-            />
-          </div>
+          {/* Your Story - Curated content from recent posts */}
+          {curatedStory && curatedStory.length > 0 && (
+            <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
+              <div className="flex flex-col items-center min-w-max cursor-pointer" onClick={() => {
+                if (curatedStory.length > 0) {
+                  setSelectedStoryIndex(0);
+                  setShowStoryModal(true);
+                }
+              }}>
+                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-foodio-orange to-foodio-gold p-0.5">
+                  <div className="w-full h-full rounded-full bg-white p-0.5">
+                    <img
+                      src={curatedStory[0].imageUrl}
+                      alt="Your Story"
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  </div>
+                </div>
+                <span className="text-xs mt-1 text-gray-600 truncate max-w-[60px]">
+                  Your Story
+                </span>
+              </div>
+            </div>
+          )}
           
           {/* Other Stories */}
           {storiesLoading ? (
@@ -95,7 +116,7 @@ export default function Home() {
                   story={story}
                   isYourStory={false}
                   onClick={() => {
-                    setSelectedStoryIndex(index);
+                    setSelectedStoryIndex(index + 1); // +1 to account for curated story
                     setShowStoryModal(true);
                   }}
                 />
@@ -171,12 +192,12 @@ export default function Home() {
       )}
 
       {/* Story Modal */}
-      {stories && (
+      {(stories || curatedStory) && (
         <StoryModal
           isOpen={showStoryModal}
           onClose={() => setShowStoryModal(false)}
-          stories={stories}
-          initialStoryIndex={selectedStoryIndex}
+          stories={selectedStoryIndex === 0 && curatedStory ? curatedStory : stories || []}
+          initialStoryIndex={selectedStoryIndex === 0 ? 0 : selectedStoryIndex - 1}
         />
       )}
     </div>

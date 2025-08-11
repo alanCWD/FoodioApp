@@ -38,6 +38,7 @@ export interface IStorage {
   // Stories operations
   createStory(story: InsertStory): Promise<Story>;
   getActiveStories(userId?: string): Promise<StoryWithUser[]>;
+  getCuratedStory(): Promise<StoryWithUser[]>; // Posts from last 24 hours, top 10 most recent
   deleteExpiredStories(): Promise<void>;
   
   // Likes operations
@@ -254,6 +255,32 @@ export class DatabaseStorage implements IStorage {
 
     return activeStories.map(({ story, user }) => ({
       ...story,
+      user,
+    }));
+  }
+
+  async getCuratedStory(): Promise<StoryWithUser[]> {
+    // Get posts from last 24 hours, convert to story format for "Your Story"
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    
+    const recentPosts = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.userId, users.id))
+      .where(gt(posts.createdAt, twentyFourHoursAgo))
+      .orderBy(desc(posts.createdAt))
+      .limit(10); // Top 10 most recent
+
+    // Convert posts to story format for the curated story
+    return recentPosts.map(({ post, user }) => ({
+      id: `curated-${post.id}`,
+      userId: post.userId,
+      imageUrl: post.imageUrl,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // Stories expire in 24 hours
+      createdAt: post.createdAt,
       user,
     }));
   }

@@ -35,6 +35,12 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   bio: text("bio"),
   location: varchar("location"),
+  latitude: varchar("latitude"), // For precise location matching
+  longitude: varchar("longitude"),
+  userType: varchar("user_type").default("foodie"), // "foodie", "restaurant", "chef", "winery"
+  instagramHandle: varchar("instagram_handle"), // Connected Instagram account
+  instagramUrl: varchar("instagram_url"), // Direct link to Instagram page
+  instagramConnected: boolean("instagram_connected").default(false),
   favoriteCuisines: text("favorite_cuisines").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -46,10 +52,14 @@ export const posts = pgTable("posts", {
   imageUrl: varchar("image_url").notNull(),
   caption: text("caption"),
   location: varchar("location"),
+  latitude: varchar("latitude"), // For location-based discovery
+  longitude: varchar("longitude"),
   cuisine: varchar("cuisine"),
   hashtags: text("hashtags").array(),
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
+  instagramSynced: boolean("instagram_synced").default(false), // Track if synced to Instagram
+  instagramPostId: varchar("instagram_post_id"), // Store Instagram post ID
   createdAt: timestamp("created_at").defaultNow(),
 });
 
