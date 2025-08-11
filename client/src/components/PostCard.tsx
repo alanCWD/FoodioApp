@@ -19,6 +19,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
   const queryClient = useQueryClient();
   const [showComments, setShowComments] = useState(false);
   const [newComment, setNewComment] = useState("");
+  const [showFullCaption, setShowFullCaption] = useState(false);
 
   const likeMutation = useMutation({
     mutationFn: async () => {
@@ -277,7 +278,21 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
                 : post.user.email
               }
             </button>
-            <span className="ml-2">{post.caption}</span>
+            <span className="ml-2">
+              {post.caption.length > 125 ? (
+                <>
+                  {showFullCaption ? post.caption : `${post.caption.slice(0, 125)}...`}
+                  <button
+                    onClick={() => setShowFullCaption(!showFullCaption)}
+                    className="ml-1 text-gray-500 font-normal"
+                  >
+                    {showFullCaption ? "less" : "more"}
+                  </button>
+                </>
+              ) : (
+                post.caption
+              )}
+            </span>
           </div>
         )}
 
