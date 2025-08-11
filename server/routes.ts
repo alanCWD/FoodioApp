@@ -157,20 +157,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Format Instagram post content
+      const hashtagString = post.hashtags?.map(tag => tag.startsWith('#') ? tag : `#${tag}`).join(' ') || '';
       const instagramData = {
         image_url: post.imageUrl,
-        caption: `🍽️ Featured on Foodio Victoria!\n\n${post.caption}\n\n📍 ${post.location}\n🍽️ ${post.cuisine}\n\n#FoodioVictoria #VictoriaEats #LocalFood ${post.hashtags?.map(tag => tag.startsWith('#') ? tag : '#' + tag).join(' ') || ''}`,
+        caption: `🍽️ Featured on Foodio Victoria!\n\n${post.caption}\n\n📍 ${post.location}\n🍽️ ${post.cuisine}\n\n#FoodioVictoria #VictoriaEats #LocalFood ${hashtagString}`,
         location: post.location,
         tags: ['foodiovictoria', 'victoriaeats', 'localfood']
       };
 
-      // Log the Instagram share attempt (in production, this would make an API call)
+      // In production, this would integrate with Instagram's Basic Display API or Business API
+      // For now, we simulate the sharing process and return an appropriate status
       console.log('Instagram Share Request for @foodio.victoria:', instagramData);
 
-      res.json({ 
-        message: "Post forwarded to Instagram successfully",
+      // Simulate Instagram API response
+      res.status(503).json({ 
+        message: "Instagram forwarding requires API credentials",
         instagram_account: "@foodio.victoria",
-        status: "pending_review"
+        status: "configuration_needed",
+        error: "Instagram API integration not yet configured"
       });
     } catch (error) {
       console.error("Error sharing to Instagram:", error);

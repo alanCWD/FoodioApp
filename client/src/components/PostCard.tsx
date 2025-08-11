@@ -109,13 +109,22 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
 
   const shareToInstagramMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", `/api/posts/${post.id}/share-instagram`);
+      const response = await apiRequest("POST", `/api/posts/${post.id}/share-instagram`);
+      return response;
     },
-    onSuccess: () => {
-      toast({
-        title: "Shared to Instagram",
-        description: "Post forwarded to @foodio.victoria Instagram account",
-      });
+    onSuccess: (data) => {
+      if (data.status === "configuration_needed") {
+        toast({
+          title: "Instagram Setup Required",
+          description: "Instagram API credentials need to be configured for @foodio.victoria",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Shared to Instagram",
+          description: "Post forwarded to @foodio.victoria Instagram account",
+        });
+      }
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -131,7 +140,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
       }
       toast({
         title: "Instagram Share Failed",
-        description: "Unable to forward to Instagram. Please try again.",
+        description: "Instagram API integration requires setup. Contact support for @foodio.victoria access.",
         variant: "destructive",
       });
     },
@@ -276,9 +285,16 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
         {post.hashtags && post.hashtags.length > 0 && (
           <div className="text-sm mb-2 flex flex-wrap gap-1">
             {post.hashtags.map((hashtag, index) => (
-              <span key={index} className="text-blue-600 whitespace-nowrap">
-                #{hashtag}
-              </span>
+              <button 
+                key={index} 
+                className="text-blue-600 hover:text-blue-700 transition-colors whitespace-nowrap"
+                onClick={() => {
+                  // In a real app, this would navigate to hashtag search results
+                  console.log(`Searching for hashtag: ${hashtag}`);
+                }}
+              >
+                {hashtag.startsWith('#') ? hashtag : `#${hashtag}`}
+              </button>
             ))}
           </div>
         )}

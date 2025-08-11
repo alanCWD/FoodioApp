@@ -12,6 +12,16 @@ Features include location-based discovery, curated stories from recent posts, In
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### January 11, 2025
+- ✓ Renamed Victoria story to "Foodio Victoria" for brand consistency
+- ✓ Enhanced comments system with bubble functionality and expandable view
+- ✓ Added Instagram forwarding integration targeting @foodio.victoria
+- ✓ Fixed hashtag formatting to prevent double # symbols
+- ✓ Made hashtags clickable for future search functionality
+- ⚠️ Instagram API integration requires credentials setup for actual forwarding
+
 ## System Architecture
 
 ### Frontend Architecture
