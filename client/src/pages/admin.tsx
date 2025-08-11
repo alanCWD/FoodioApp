@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -34,6 +35,7 @@ export default function AdminPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [location, setLocation] = useLocation();
   const [editingCity, setEditingCity] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [formData, setFormData] = useState<CitySettingsFormData>({
@@ -230,7 +232,7 @@ export default function AdminPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.location.href = '/'}
+                onClick={() => setLocation('/')}
                 className="flex items-center space-x-2"
               >
                 <Camera className="h-4 w-4" />
@@ -239,7 +241,7 @@ export default function AdminPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.location.href = '/'}
+                onClick={() => setLocation('/')}
                 className="flex items-center space-x-2"
               >
                 <Home className="h-4 w-4" />
