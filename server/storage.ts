@@ -304,7 +304,7 @@ export class DatabaseStorage implements IStorage {
       return [{
         id: 'victoria-landmark',
         userId: 'victoria',
-        imageUrl: '@assets/Foodio QR_1754952556280.png',
+        imageUrl: '/attached_assets/Foodio QR_1754952556280.png',
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -312,7 +312,7 @@ export class DatabaseStorage implements IStorage {
           email: null,
           firstName: 'Victoria',
           lastName: 'BC',
-          profileImageUrl: '@assets/Foodio QR_1754952556280.png',
+          profileImageUrl: '/attached_assets/Foodio QR_1754952556280.png',
           bio: null,
           location: 'Victoria, BC',
           latitude: '48.4284',

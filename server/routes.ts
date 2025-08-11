@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import path from "path";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { seedAdminData } from "./seedData";
@@ -51,6 +52,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       return res.sendStatus(500);
     }
+  });
+
+  // Static file serving for attached assets
+  app.get("/attached_assets/:filename", (req, res) => {
+    const filename = req.params.filename;
+    const filePath = path.join(process.cwd(), "attached_assets", filename);
+    res.sendFile(filePath);
   });
 
   app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
