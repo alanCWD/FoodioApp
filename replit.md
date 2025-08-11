@@ -15,14 +15,17 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 
 ### January 11, 2025
-- ✓ Renamed Victoria story to "Foodio Victoria" for brand consistency
-- ✓ Enhanced comments system with bubble functionality and expandable view
-- ✓ Added Instagram forwarding integration targeting @foodio.victoria
-- ✓ Fixed hashtag formatting to prevent double # symbols
-- ✓ Made hashtags clickable for future search functionality
-- ✓ Built multi-city admin interface for Instagram API management
-- ✓ Added database schema for city-based Instagram settings
-- ✓ Created admin authentication and permissions system
+- ✓ Renamed "Instagram Clone" to "Foodio" in admin panel navigation
+- ✓ Replaced emoji gear icon with professional SVG gear icon matching other header icons
+- ✓ Updated restaurant images using provided Foodio QR branding:
+  - Fisherman's Wharf Seafood Cafe: Dungeness crab image
+  - Beacon Hill Bistro: Farm-to-table brunch image
+  - Green Cuisine: Buddha bowl/plant-based image
+- ✓ Fixed Foodio Victoria story carousel to display QR branding image
+- ✓ Added static file serving for attached assets
+- ✓ Removed non-hyperlinked hashtags from post captions (hashtags now only in dedicated section)
+- ✓ Implemented Instagram-style text truncation with "more"/"less" toggle for long captions
+- ✓ Enhanced admin interface with proper navigation and authentication
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
 
 ## Multi-City Expansion Architecture
