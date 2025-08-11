@@ -2,7 +2,11 @@
 
 ## Overview
 
-Foodio is a location-based food discovery platform that connects local F&B businesses with the foodie community. Unlike Instagram, Foodio's feed and user database are location-dependent, promoting restaurants, dishes, and special foodie events. The platform enables content curation by both the foodie community and local businesses, with seamless Instagram integration - business posts automatically sync to their connected Instagram accounts. Features include location-based discovery, curated stories from recent posts, Instagram-style interface, and direct links to business Instagram pages.
+Foodio is a location-based food discovery platform that connects local F&B businesses with the foodie community. Unlike Instagram, Foodio's feed and user database are location-dependent, promoting restaurants, dishes, and special foodie events. The platform enables content curation by both the foodie community and local businesses, with seamless Instagram integration - business posts automatically sync to their connected Instagram accounts. 
+
+**Test Market**: Victoria, BC (48.4284° N, 123.3656° W) - Users in Victoria see different content than Vancouver users (49.2827° N, 123.1207° W) based on 50km radius location filtering.
+
+Features include location-based discovery, curated stories from recent posts, Instagram-style interface, and direct links to business Instagram pages.
 
 ## User Preferences
 

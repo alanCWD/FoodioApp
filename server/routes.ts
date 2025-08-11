@@ -62,7 +62,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/posts", async (req, res) => {
     try {
       const userId = req.user?.claims?.sub;
-      const posts = await storage.getPosts(userId);
+      
+      // For Victoria, BC test market - default location filtering
+      // In production, this would come from user's actual location
+      const victoriaLocation = { latitude: 48.4284, longitude: -123.3656 };
+      
+      const posts = await storage.getPostsByLocation(victoriaLocation, 50); // 50km radius
       res.json(posts);
     } catch (error) {
       console.error("Error fetching posts:", error);

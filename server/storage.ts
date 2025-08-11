@@ -63,6 +63,9 @@ export interface IStorage {
   // Search operations
   searchUsers(query: string): Promise<User[]>;
   searchPosts(query: string, cuisine?: string, location?: string): Promise<PostWithUser[]>;
+  
+  // Location-based operations
+  getPostsByLocation(userLocation?: { latitude: number; longitude: number }, radiusKm?: number): Promise<PostWithUser[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -93,7 +96,7 @@ export class DatabaseStorage implements IStorage {
     return newPost;
   }
 
-  async getPosts(userId?: string): Promise<PostWithUser[]> {
+  async getPosts(userId?: string, userLocation?: { latitude: number; longitude: number }): Promise<PostWithUser[]> {
     const postsWithUser = await db
       .select({
         post: posts,
@@ -260,8 +263,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCuratedStory(): Promise<StoryWithUser[]> {
-    // Get posts from last 24 hours, convert to story format for "Your Story"
+    // Get posts from last 24 hours in Victoria, BC area for "Your Story"
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const victoriaLocation = { latitude: 48.4284, longitude: -123.3656 };
     
     const recentPosts = await db
       .select({
@@ -270,7 +274,17 @@ export class DatabaseStorage implements IStorage {
       })
       .from(posts)
       .innerJoin(users, eq(posts.userId, users.id))
-      .where(gt(posts.createdAt, twentyFourHoursAgo))
+      .where(
+        sql`${gt(posts.createdAt, twentyFourHoursAgo)} AND (
+          6371 * acos(
+            cos(radians(${victoriaLocation.latitude})) * 
+            cos(radians(${posts.latitude})) * 
+            cos(radians(${posts.longitude}) - radians(${victoriaLocation.longitude})) + 
+            sin(radians(${victoriaLocation.latitude})) * 
+            sin(radians(${posts.latitude}))
+          )
+        ) <= 50`
+      )
       .orderBy(desc(posts.createdAt))
       .limit(10); // Top 10 most recent
 
@@ -555,6 +569,66 @@ export class DatabaseStorage implements IStorage {
         } as PostWithUser;
       })
     );
+  }
+
+  // Location-based filtering using Haversine formula
+  async getPostsByLocation(userLocation?: { latitude: number; longitude: number }, radiusKm: number = 50): Promise<PostWithUser[]> {
+    if (!userLocation) {
+      // If no location provided, return general posts
+      return this.getPosts();
+    }
+
+    // Use Haversine formula to calculate distance
+    const postsWithinRadius = await db
+      .select({
+        post: posts,
+        user: users,
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.userId, users.id))
+      .where(
+        sql`(
+          6371 * acos(
+            cos(radians(${userLocation.latitude})) * 
+            cos(radians(${posts.latitude})) * 
+            cos(radians(${posts.longitude}) - radians(${userLocation.longitude})) + 
+            sin(radians(${userLocation.latitude})) * 
+            sin(radians(${posts.latitude}))
+          )
+        ) <= ${radiusKm}`
+      )
+      .orderBy(desc(posts.createdAt))
+      .limit(20);
+
+    // Get additional data for each post
+    const postsWithDetails = await Promise.all(
+      postsWithinRadius.map(async ({ post, user }) => {
+        const [postLikes, postComments, postSaves] = await Promise.all([
+          db.select().from(likes).where(eq(likes.postId, post.id)),
+          db
+            .select({
+              comment: comments,
+              user: users,
+            })
+            .from(comments)
+            .innerJoin(users, eq(comments.userId, users.id))
+            .where(eq(comments.postId, post.id))
+            .orderBy(desc(comments.createdAt))
+            .limit(3),
+          db.select().from(saves).where(eq(saves.postId, post.id)),
+        ]);
+
+        return {
+          ...post,
+          user,
+          likes: postLikes,
+          comments: postComments.map(({ comment, user }) => ({ ...comment, user })),
+          saves: postSaves,
+        } as PostWithUser;
+      })
+    );
+
+    return postsWithDetails;
   }
 }
 
