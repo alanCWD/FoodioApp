@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import type { BusinessProfileWithUser } from "@shared/schema";
 export default function BusinessDirectoryPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const { isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
 
   const { data: profiles, isLoading } = useQuery<BusinessProfileWithUser[]>({
     queryKey: ["/api/business-profiles"],
@@ -39,13 +40,15 @@ export default function BusinessDirectoryPage() {
           </p>
         </div>
         {isAuthenticated && (
-          <Link href="/create-business-profile">
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Your Business
-            </Button>
-          </Link>
+          <Button 
+            onClick={() => setLocation("/create-business-profile")}
+            className="bg-foodio-orange hover:bg-foodio-orange/90"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Your Business
+          </Button>
         )}
+
       </div>
 
       {/* Search */}
