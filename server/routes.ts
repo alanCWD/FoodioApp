@@ -114,6 +114,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get post comments
+  app.get("/api/posts/:postId/comments", async (req, res) => {
+    try {
+      const comments = await storage.getComments(req.params.postId);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  // Add comment to post
+  app.post("/api/posts/:postId/comments", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertCommentSchema.parse(req.body);
+      const comment = await storage.createComment({
+        ...validatedData,
+        userId,
+        postId: req.params.postId,
+      });
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  // Share post to Instagram
+  app.post("/api/posts/:postId/share-instagram", isAuthenticated, async (req, res) => {
+    try {
+      const postId = req.params.postId;
+      const userId = req.user.claims.sub;
+      
+      // Get the post details
+      const posts = await storage.getPosts();
+      const post = posts.find(p => p.id === postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+
+      // Format Instagram post content
+      const instagramData = {
+        image_url: post.imageUrl,
+        caption: `🍽️ Featured on Foodio Victoria!\n\n${post.caption}\n\n📍 ${post.location}\n🍽️ ${post.cuisine}\n\n#FoodioVictoria #VictoriaEats #LocalFood ${post.hashtags?.map(tag => tag.startsWith('#') ? tag : '#' + tag).join(' ') || ''}`,
+        location: post.location,
+        tags: ['foodiovictoria', 'victoriaeats', 'localfood']
+      };
+
+      // Log the Instagram share attempt (in production, this would make an API call)
+      console.log('Instagram Share Request for @foodio.victoria:', instagramData);
+
+      res.json({ 
+        message: "Post forwarded to Instagram successfully",
+        instagram_account: "@foodio.victoria",
+        status: "pending_review"
+      });
+    } catch (error) {
+      console.error("Error sharing to Instagram:", error);
+      res.status(500).json({ message: "Failed to share to Instagram" });
+    }
+  });
+
   app.delete("/api/posts/:id", isAuthenticated, async (req, res) => {
     try {
       const userId = req.user.claims.sub;

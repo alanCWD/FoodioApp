@@ -93,7 +93,7 @@ export default function Home() {
                 </div>
                 <div className="text-xs mt-1 text-gray-600 text-center max-w-[70px] leading-tight h-8 flex items-center justify-center">
                   <span className="break-words line-clamp-2">
-                    Victoria
+                    Foodio Victoria
                   </span>
                 </div>
               </div>

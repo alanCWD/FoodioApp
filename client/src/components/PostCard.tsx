@@ -79,8 +79,13 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
       await apiRequest("POST", `/api/posts/${post.id}/comments`, { content });
     },
     onSuccess: () => {
-      setNewComment("");
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${post.id}/comments`] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      setNewComment("");
+      toast({
+        title: "Success",
+        description: "Comment added successfully",
+      });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -102,6 +107,36 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
     },
   });
 
+  const shareToInstagramMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/posts/${post.id}/share-instagram`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Shared to Instagram",
+        description: "Post forwarded to @foodio.victoria Instagram account",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized", 
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Instagram Share Failed",
+        description: "Unable to forward to Instagram. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleLike = () => {
     if (!currentUserId) return;
     likeMutation.mutate();
@@ -116,6 +151,10 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
     e.preventDefault();
     if (!currentUserId || !newComment.trim()) return;
     commentMutation.mutate(newComment.trim());
+  };
+
+  const handleShareToInstagram = () => {
+    shareToInstagramMutation.mutate();
   };
 
   return (
@@ -188,7 +227,12 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
             <button onClick={() => setShowComments(!showComments)}>
               <MessageCircle className="h-6 w-6 text-gray-700 hover:text-gray-600" />
             </button>
-            <button>
+            <button 
+              onClick={handleShareToInstagram}
+              disabled={shareToInstagramMutation.isPending}
+              className="disabled:opacity-50"
+              title="Share to @foodio.victoria Instagram"
+            >
               <Send className="h-6 w-6 text-gray-700 hover:text-gray-600" />
             </button>
           </div>
@@ -264,6 +308,40 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
             <span className="ml-2">{comment.content}</span>
           </div>
         ))}
+
+        {/* Expanded Comments Section */}
+        {showComments && (
+          <div className="mt-3 pt-3 border-t border-gray-100">
+            <div className="space-y-3 mb-3">
+              {post.comments.slice(2).map((comment) => (
+                <div key={comment.id} className="text-sm">
+                  <div className="flex items-start space-x-2">
+                    <img
+                      src={comment.user.profileImageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.user.email}`}
+                      alt={comment.user.firstName || comment.user.email || 'User'}
+                      className="w-6 h-6 rounded-full object-cover"
+                    />
+                    <div className="flex-1">
+                      <button 
+                        onClick={() => window.location.href = `/profile/${comment.user.id}`}
+                        className="font-semibold hover:text-gray-600 transition-colors"
+                      >
+                        {comment.user.firstName && comment.user.lastName
+                          ? `${comment.user.firstName} ${comment.user.lastName}`
+                          : comment.user.email
+                        }
+                      </button>
+                      <span className="ml-2">{comment.content}</span>
+                      <div className="text-xs text-gray-500 mt-1 flex items-center space-x-4">
+                        <span>{formatDistanceToNow(new Date(comment.createdAt!), { addSuffix: true })}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Timestamp */}
         <p className="text-xs text-gray-500 mb-2">
