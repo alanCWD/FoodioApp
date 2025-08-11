@@ -4,6 +4,7 @@ import path from "path";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { seedAdminData } from "./seedData";
+import { vendastaApi } from "./vendastaApi";
 import {
   ObjectStorageService,
   ObjectNotFoundError,

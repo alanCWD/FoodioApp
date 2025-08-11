@@ -26,7 +26,12 @@ Preferred communication style: Simple, everyday language.
 - ✓ Removed non-hyperlinked hashtags from post captions (hashtags now only in dedicated section)
 - ✓ Implemented Instagram-style text truncation with "more"/"less" toggle for long captions
 - ✓ Enhanced admin interface with proper navigation and authentication
+- ✓ **Completed Business Profiles System**: Full CRUD operations, directory page, search functionality
+- ✓ **Navigation Integration**: Added businesses tab in bottom navigation for easy access
+- ✓ **Sample Business Data**: Created Victoria, BC restaurant profiles for testing
+- 🔄 **Vendasta API Integration**: Prepared complete integration service for real business data
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
+- ⚠️ Vendasta API requires partner credentials for accessing real business database
 
 ## Multi-City Expansion Architecture
 
