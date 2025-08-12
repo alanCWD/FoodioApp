@@ -31,12 +31,21 @@ export default function Landing() {
             A food-focused social platform that helps you discover amazing restaurants, 
             connect with fellow food lovers, and share your culinary adventures.
           </p>
-          <Button 
-            onClick={() => window.location.href = "/api/login"}
-            className="bg-foodio-orange hover:bg-foodio-orange-dark text-white px-8 py-4 text-lg rounded-full"
-          >
-            Join Foodio Today
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
+            <Button 
+              onClick={() => window.location.href = "/api/login"}
+              className="bg-foodio-orange hover:bg-foodio-orange-dark text-white px-8 py-4 text-lg rounded-full"
+            >
+              Join Foodio Today
+            </Button>
+            <Button 
+              onClick={() => window.location.href = "/auth-test"}
+              variant="outline"
+              className="px-6 py-3 text-sm"
+            >
+              Debug Authentication
+            </Button>
+          </div>
         </div>
 
         {/* Features */}

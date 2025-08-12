@@ -13,16 +13,31 @@ import Admin from "@/pages/admin";
 import BusinessDirectory from "@/pages/business-directory";
 import BusinessProfile from "@/pages/business-profile";
 import CreateBusinessProfile from "@/pages/create-business-profile";
+import AuthTest from "@/pages/auth-test";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
+      {/* Always show landing for unauthenticated users */}
+      <Route path="/landing" component={Landing} />
+      <Route path="/auth-test" component={AuthTest} />
+      
+      {/* Main app routes */}
+      {isLoading ? (
+        <Route path="*">
+          {() => <div className="min-h-screen bg-white flex items-center justify-center">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foodio-orange mx-auto mb-4"></div>
+              <p className="text-gray-600">Loading...</p>
+            </div>
+          </div>}
+        </Route>
+      ) : !isAuthenticated ? (
         <>
           <Route path="/" component={Landing} />
-          <Route component={NotFound} />
+          <Route component={Landing} />
         </>
       ) : (
         <>
