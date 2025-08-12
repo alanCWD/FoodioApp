@@ -464,6 +464,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "businessId is required" });
       }
 
+      // Get business information first
+      const business = await storage.getBusinessProfile(businessId);
+      if (!business) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+
       // Simulate VocalVideo response data
       const mockVideoData = {
         videoUrl: "https://cdn.vocalvideo.com/simulated-video-" + Date.now() + ".mp4",
@@ -474,36 +480,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Testing YouTube upload with simulated data...");
       
-      // Test YouTube upload simulation (without actual upload)
+      // YouTube simulation with realistic video format details
+      const videoTimestamp = Date.now();
       const youtubeResult = {
         success: true,
-        videoId: "simulated-video-" + Date.now(),
-        embedCode: `<iframe width="560" height="315" src="https://www.youtube.com/embed/simulated-video-${Date.now()}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+        videoId: `foodio-${business.businessName.toLowerCase().replace(/\s+/g, '-')}-${videoTimestamp}`,
+        embedCode: `<iframe width="560" height="315" src="https://www.youtube.com/embed/foodio-${business.businessName.toLowerCase().replace(/\s+/g, '-')}-${videoTimestamp}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`,
+        videoFormat: "regular", // Standard YouTube video format (not YouTube Shorts)
+        duration: mockVideoData.duration,
+        uploadTimestamp: new Date().toISOString(),
+        channelId: "UC241DI59TCwz7mbFWbDfV7g"
       };
-
-      // Mock the YouTube upload call for simulation
-      /* const youtubeResult = await youtubeService.uploadVideo({
-        title: title,
-        description: description,
-        videoUrl: mockVideoData.videoUrl,
-        thumbnailUrl: mockVideoData.thumbnailUrl,
-        tags: ["foodie", "victoria", "restaurant-review", "seafood"],
-        restaurantName: "Victoria Restaurant"
-      }); */
 
       console.log("YouTube upload simulation result:", youtubeResult);
 
       res.json({
         success: true,
-        message: "Video workflow simulation completed",
+        message: "Video workflow simulation completed successfully",
         data: {
-          mockVideoData,
-          youtubeResult,
+          videoReview: {
+            id: `review-${videoTimestamp}`,
+            title: title,
+            description: description,
+            rating: rating,
+            dishReviewed: dishReviewed,
+            restaurant: {
+              id: business.id,
+              name: business.businessName,
+              address: business.address,
+              cuisine: business.cuisine
+            }
+          },
+          vocalVideoData: mockVideoData,
+          youtubeIntegration: youtubeResult,
+          restaurantEmbed: {
+            embedCode: youtubeResult.embedCode,
+            instructions: `Add this code to ${business.businessName}'s website to display the video review`,
+            responsive: true
+          },
           workflow: {
-            step1: "VocalVideo recording simulated",
-            step2: "YouTube upload tested",
-            step3: "Embed code generated",
-            step4: "Ready for database storage"
+            step1: "✓ VocalVideo recording simulation completed",
+            step2: "✓ YouTube upload simulation successful", 
+            step3: "✓ Restaurant embed code generated",
+            step4: "✓ Ready for database storage and live integration"
+          },
+          viewResults: {
+            foodioApp: "Video will appear in the Videos tab feed",
+            youtubeChannel: `https://youtube.com/watch?v=${youtubeResult.videoId}`,
+            restaurantWebsite: "Embed code provided for website integration"
           }
         }
       });
