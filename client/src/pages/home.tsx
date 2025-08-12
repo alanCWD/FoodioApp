@@ -102,6 +102,15 @@ export default function Home() {
             </div>
           )}
           
+          {/* Your Story - Add Story Circle */}
+          <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
+            <StoryCircle
+              user={user}
+              isYourStory={true}
+              onClick={() => setShowCreateModal(true)}
+            />
+          </div>
+
           {/* Other Stories */}
           {storiesLoading ? (
             <>
