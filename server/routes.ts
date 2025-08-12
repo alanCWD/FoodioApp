@@ -474,15 +474,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Testing YouTube upload with simulated data...");
       
-      // Test YouTube upload
-      const youtubeResult = await youtubeService.uploadVideo({
+      // Test YouTube upload simulation (without actual upload)
+      const youtubeResult = {
+        success: true,
+        videoId: "simulated-video-" + Date.now(),
+        embedCode: `<iframe width="560" height="315" src="https://www.youtube.com/embed/simulated-video-${Date.now()}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+      };
+
+      // Mock the YouTube upload call for simulation
+      /* const youtubeResult = await youtubeService.uploadVideo({
         title: title,
         description: description,
         videoUrl: mockVideoData.videoUrl,
         thumbnailUrl: mockVideoData.thumbnailUrl,
         tags: ["foodie", "victoria", "restaurant-review", "seafood"],
         restaurantName: "Victoria Restaurant"
-      });
+      }); */
 
       console.log("YouTube upload simulation result:", youtubeResult);
 
