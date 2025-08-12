@@ -20,20 +20,7 @@ export default function Home() {
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [selectedStoryIndex, setSelectedStoryIndex] = useState(0);
 
-  // Redirect if not authenticated
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, authLoading, toast]);
+  // No redirect - let App.tsx handle authentication routing
 
   const { data: posts, isLoading: postsLoading } = useQuery<PostWithUser[]>({
     queryKey: ["/api/posts"],
@@ -50,7 +37,11 @@ export default function Home() {
     enabled: isAuthenticated,
   });
 
-  if (authLoading || !isAuthenticated) {
+  if (authLoading) {
+    return <div className="min-h-screen bg-white" />;
+  }
+
+  if (!isAuthenticated) {
     return <div className="min-h-screen bg-white" />;
   }
 
@@ -180,7 +171,7 @@ export default function Home() {
             <PostCard
               key={post.id}
               post={post}
-              currentUserId={user?.id || ""}
+              currentUserId={user?.id?.toString() || ""}
             />
           ))
         )}
@@ -188,7 +179,7 @@ export default function Home() {
 
       {/* Bottom Navigation */}
       <BottomNavigation
-        currentUserId={user?.id || ""}
+        currentUserId={user?.id?.toString() || ""}
         onCreatePost={() => setShowCreateModal(true)}
       />
 

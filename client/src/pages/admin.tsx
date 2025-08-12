@@ -223,35 +223,26 @@ export default function AdminPage() {
       {/* Navigation Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center space-x-3">
               <Settings className="h-8 w-8 text-blue-600" />
               <h1 className="text-2xl font-bold text-gray-900">Foodio Admin Panel</h1>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setLocation('/')}
-                className="flex items-center space-x-2"
-              >
-                <Camera className="h-4 w-4" />
-                <span>Foodio</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setLocation('/')}
-                className="flex items-center space-x-2"
+                className="flex items-center justify-center space-x-2"
               >
                 <Home className="h-4 w-4" />
-                <span>Home</span>
+                <span>Back to Foodio</span>
               </Button>
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={() => window.location.href = '/api/logout'}
-                className="flex items-center space-x-2"
+                className="flex items-center justify-center space-x-2"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Sign Out</span>
