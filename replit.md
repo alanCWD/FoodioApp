@@ -36,7 +36,7 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Restaurant Website Embedding**: Generated embed codes for restaurant websites
 - ✓ **Foodies Collaborator Page**: Instagram-style feed featuring team members and content creators
 - ✓ **Custom Navigation Icons**: Replaced business and profile icons with simplified Foodies icon (circle with utensils)
-- 🔄 **Vendasta API Integration**: Prepared complete integration service for real business data
+- 🔄 **Vendasta API Integration**: Credentials configured, API endpoints returning 404 - requires Partner API access level
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
 - ⚠️ Vendasta API requires partner credentials for accessing real business database
 - ⚠️ Video reviews database schema needs migration (run `npm run db:push`)

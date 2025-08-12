@@ -514,6 +514,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Vendasta API integration routes
+  app.get('/api/vendasta/test', isAuthenticated, async (req, res) => {
+    try {
+      const isConnected = await vendastaApi.testConnection();
+      res.json({ 
+        connected: isConnected,
+        message: isConnected ? "Vendasta API connection successful" : "Vendasta API connection failed"
+      });
+    } catch (error) {
+      console.error("Error testing Vendasta connection:", error);
+      res.status(500).json({ 
+        message: "Failed to test Vendasta connection", 
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get('/api/vendasta/businesses', isAuthenticated, async (req, res) => {
+    try {
+      const businesses = await vendastaApi.getBusinessProfiles();
+      res.json(businesses);
+    } catch (error) {
+      console.error("Error fetching Vendasta businesses:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch businesses from Vendasta", 
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get('/api/vendasta/businesses/:id', isAuthenticated, async (req, res) => {
+    try {
+      const business = await vendastaApi.getBusinessProfile(req.params.id);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error("Error fetching Vendasta business:", error);
+      res.status(500).json({ 
+        message: "Failed to fetch business from Vendasta",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Business profile routes
   app.post('/api/business-profiles', isAuthenticated, async (req: any, res) => {
     try {
