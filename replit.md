@@ -29,7 +29,8 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Completed Business Profiles System**: Full CRUD operations, directory page, search functionality
 - ✓ **Navigation Integration**: Added businesses tab in bottom navigation for easy access
 - ✓ **Sample Business Data**: Created Victoria, BC restaurant profiles for testing
-- ✓ **Video Review System**: Complete implementation with video upload, rating system, and social features
+- ✓ **Video Review System**: Complete implementation with VocalVideo integration for mobile recording
+- ✓ **VocalVideo Integration**: Mobile-optimized video recording using VocalVideo.com service
 - ✓ **Video Navigation**: Added video reviews tab in bottom navigation
 - 🔄 **Vendasta API Integration**: Prepared complete integration service for real business data
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding

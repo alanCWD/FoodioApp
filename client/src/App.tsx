@@ -15,6 +15,7 @@ import BusinessProfile from "@/pages/business-profile";
 import CreateBusinessProfile from "@/pages/create-business-profile";
 import VideoReviews from "@/pages/video-reviews";
 import CreateVideoReview from "@/pages/create-video-review";
+import VideoCallback from "@/pages/video-callback";
 import AuthTest from "@/pages/auth-test";
 
 function Router() {
@@ -54,6 +55,7 @@ function Router() {
           <Route path="/create-business-profile" component={CreateBusinessProfile} />
           <Route path="/video-reviews" component={VideoReviews} />
           <Route path="/video-reviews/create" component={CreateVideoReview} />
+          <Route path="/video-reviews/callback" component={VideoCallback} />
           <Route component={NotFound} />
         </>
       )}

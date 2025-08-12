@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,11 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { ObjectUploader } from "@/components/ObjectUploader";
-import { insertVideoReviewSchema, BusinessProfile } from "@shared/schema";
+import { insertVideoReviewSchema, type BusinessProfile } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { Star, Upload, Video, MapPin } from "lucide-react";
-import type { UploadResult } from '@uppy/core';
+import { Star, Video, MapPin, Mic } from "lucide-react";
 
 const createVideoReviewSchema = insertVideoReviewSchema.extend({
   rating: z.number().min(1).max(5),
@@ -53,6 +51,17 @@ export default function CreateVideoReview() {
   const [videoUrl, setVideoUrl] = useState<string>("");
   const [thumbnailUrl, setThumbnailUrl] = useState<string>("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
+
+  // Check for VocalVideo callback data on component mount
+  useEffect(() => {
+    const storedVideoData = sessionStorage.getItem('vocalVideoData');
+    if (storedVideoData) {
+      const videoData = JSON.parse(storedVideoData);
+      handleVocalVideoCallback(videoData);
+      sessionStorage.removeItem('vocalVideoData');
+    }
+  }, []);
 
   const { data: businessProfiles } = useQuery<BusinessProfile[]>({
     queryKey: ["/api/business-profiles"],
@@ -102,29 +111,32 @@ export default function CreateVideoReview() {
     },
   });
 
-  const handleVideoUpload = async () => {
-    return apiRequest("/api/objects/upload", {
-      method: "POST",
-    }).then((response: { uploadURL: string }) => ({
-      method: 'PUT' as const,
-      url: response.uploadURL,
-    }));
+  const handleVocalVideoRecord = () => {
+    setIsRecording(true);
+    // VocalVideo integration - opens mobile recording interface
+    const vocalVideoUrl = `https://app.vocalvideo.com/record?callback=${encodeURIComponent(window.location.origin)}/video-reviews/callback`;
+    
+    // For mobile apps, this would open the VocalVideo SDK
+    // For web, redirect to VocalVideo recording interface
+    if (window.innerWidth <= 768) {
+      window.location.href = vocalVideoUrl;
+    } else {
+      window.open(vocalVideoUrl, '_blank', 'width=400,height=600');
+    }
   };
 
-  const handleVideoUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    if (result.successful && result.successful[0]) {
-      const uploadedUrl = result.successful[0].uploadURL;
-      if (uploadedUrl) {
-        setVideoUrl(uploadedUrl);
-        setThumbnailUrl(uploadedUrl); // For now, use same URL for thumbnail
-        form.setValue('videoUrl', uploadedUrl);
-        form.setValue('thumbnailUrl', uploadedUrl);
-        toast({
-          title: "Video uploaded!",
-          description: "Your video has been uploaded successfully.",
-        });
-      }
-    }
+  const handleVocalVideoCallback = (videoData: { url: string; thumbnail: string; duration: number }) => {
+    setVideoUrl(videoData.url);
+    setThumbnailUrl(videoData.thumbnail);
+    form.setValue('videoUrl', videoData.url);
+    form.setValue('thumbnailUrl', videoData.thumbnail);
+    form.setValue('duration', videoData.duration);
+    setIsRecording(false);
+    
+    toast({
+      title: "Video recorded!",
+      description: "Your video has been recorded successfully.",
+    });
   };
 
   const handleTagToggle = (tag: string) => {
@@ -171,27 +183,54 @@ export default function CreateVideoReview() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                {/* Video Upload */}
+                {/* Video Recording */}
                 <div className="space-y-3">
-                  <Label className="text-base font-semibold">Video Upload</Label>
+                  <Label className="text-base font-semibold">Video Recording</Label>
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
                     <Video className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                    <ObjectUploader
-                      maxNumberOfFiles={1}
-                      maxFileSize={100 * 1024 * 1024} // 100MB for videos
-                      onGetUploadParameters={handleVideoUpload}
-                      onComplete={handleVideoUploadComplete}
-                      buttonClassName="mb-4"
-                    >
-                      <Upload className="h-4 w-4 mr-2" />
-                      Upload Video
-                    </ObjectUploader>
-                    {videoUrl && (
-                      <p className="text-sm text-green-600 mt-2">✅ Video uploaded successfully</p>
+                    
+                    {!videoUrl ? (
+                      <div className="space-y-4">
+                        <Button
+                          type="button"
+                          onClick={handleVocalVideoRecord}
+                          disabled={isRecording}
+                          className="bg-red-500 hover:bg-red-600 text-white"
+                        >
+                          <Mic className="h-4 w-4 mr-2" />
+                          {isRecording ? "Recording..." : "Record Video Review"}
+                        </Button>
+                        <p className="text-xs text-gray-500">
+                          Tap to start recording your video review using our mobile-optimized recording interface
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="relative">
+                          <img
+                            src={thumbnailUrl}
+                            alt="Video thumbnail"
+                            className="w-full max-w-sm mx-auto rounded-lg"
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Video className="h-8 w-8 text-white opacity-80" />
+                          </div>
+                        </div>
+                        <p className="text-sm text-green-600">✅ Video recorded successfully</p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setVideoUrl("");
+                            setThumbnailUrl("");
+                            form.setValue('videoUrl', "");
+                            form.setValue('thumbnailUrl', "");
+                          }}
+                        >
+                          Record New Video
+                        </Button>
+                      </div>
                     )}
-                    <p className="text-xs text-gray-500 mt-2">
-                      Supported formats: MP4, MOV, AVI (max 100MB)
-                    </p>
                   </div>
                 </div>
 

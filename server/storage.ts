@@ -9,6 +9,10 @@ import {
   cityInstagramSettings,
   adminUsers,
   businessProfiles,
+  videoReviews,
+  videoReviewLikes,
+  videoReviewComments,
+  videoReviewViews,
   type User,
   type UpsertUser,
   type Post,
@@ -28,6 +32,12 @@ import {
   type BusinessProfile,
   type InsertBusinessProfile,
   type BusinessProfileWithUser,
+  type VideoReview,
+  type InsertVideoReview,
+  type VideoReviewWithUser,
+  type VideoReviewLike,
+  type VideoReviewComment,
+  type VideoReviewView,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gt } from "drizzle-orm";
