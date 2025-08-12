@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
-import { Home, Search, PlusSquare, Building2, User, Video } from "lucide-react";
+import { Home, Search, PlusSquare, User, Video } from "lucide-react";
+import { FoodiesIcon } from "./FoodiesIcon";
 
 interface BottomNavigationProps {
   currentUserId?: string;
@@ -32,9 +33,9 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
       label: "Videos",
     },
     {
-      icon: Building2,
-      path: "/businesses",
-      label: "Businesses",
+      icon: FoodiesIcon as any, // Custom component
+      path: "/foodies",
+      label: "Foodies",
     },
     {
       icon: User,
@@ -59,7 +60,7 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
           const isActive = location === item.path || 
             (item.path === "/" && location === "/") ||
             (item.path === "/profile" && location.startsWith("/profile")) ||
-            (item.path === "/businesses" && (location.startsWith("/business") || location === "/businesses")) ||
+            (item.path === "/foodies" && location.startsWith("/foodies")) ||
             (item.path === "/video-reviews" && location.startsWith("/video-reviews"));
 
           return (
@@ -78,6 +79,8 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
                   alt="Profile"
                   className="w-6 h-6 rounded-full object-cover"
                 />
+              ) : item.label === "Foodies" ? (
+                <FoodiesIcon className="h-6 w-6" />
               ) : (
                 <Icon className="h-6 w-6" />
               )}

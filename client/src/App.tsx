@@ -17,6 +17,7 @@ import VideoReviews from "@/pages/video-reviews";
 import CreateVideoReview from "@/pages/create-video-review";
 import VideoCallback from "@/pages/video-callback";
 import YouTubeEmbedGenerator from "@/pages/youtube-embed-generator";
+import Foodies from "@/pages/foodies";
 import AuthTest from "@/pages/auth-test";
 
 function Router() {
@@ -58,6 +59,7 @@ function Router() {
           <Route path="/video-reviews/create" component={CreateVideoReview} />
           <Route path="/video-reviews/callback" component={VideoCallback} />
           <Route path="/youtube-embed" component={YouTubeEmbedGenerator} />
+          <Route path="/foodies" component={Foodies} />
           <Route component={NotFound} />
         </>
       )}
