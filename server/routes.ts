@@ -600,6 +600,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // YouTube OAuth callback
+  app.get("/api/youtube/callback", async (req, res) => {
+    try {
+      const { code, state } = req.query;
+      if (!code) {
+        return res.status(400).json({ error: "Authorization code not provided" });
+      }
+
+      // This endpoint handles OAuth callback from YouTube
+      // In production, you'd exchange the code for tokens and store them securely
+      console.log("YouTube OAuth callback received:", { code, state });
+      
+      res.send(`
+        <html>
+          <body>
+            <h1>YouTube Authorization Complete</h1>
+            <p>You can close this window and return to the application.</p>
+            <script>window.close();</script>
+          </body>
+        </html>
+      `);
+    } catch (error) {
+      console.error("YouTube OAuth callback error:", error);
+      res.status(500).json({ error: "OAuth callback failed" });
+    }
+  });
+
   // Video Review routes
   app.get("/api/video-reviews", async (req, res) => {
     try {
