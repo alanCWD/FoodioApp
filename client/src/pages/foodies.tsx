@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, Heart, MessageCircle, Share, BookmarkIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { StoryCircle } from "@/components/StoryCircle";
+import { BottomNavigation } from "@/components/BottomNavigation";
 
 // Foodie collaborator data
 interface FoodieCollaborator {
@@ -305,6 +306,11 @@ export default function Foodies() {
 
       {/* Bottom spacing for navigation */}
       <div className="h-20"></div>
+
+      {/* Bottom Navigation */}
+      <BottomNavigation
+        currentUserId={user?.id?.toString() || ""}
+      />
     </div>
   );
 }
