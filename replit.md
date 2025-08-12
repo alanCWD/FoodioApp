@@ -35,7 +35,7 @@ Preferred communication style: Simple, everyday language.
 - ✓ **YouTube Integration**: Automatic video upload to YouTube with restaurant-specific channels
 - ✓ **Restaurant Website Embedding**: Generated embed codes for restaurant websites
 - ✓ **Foodies Collaborator Page**: Instagram-style feed featuring team members and content creators
-- ✓ **Custom Navigation Icons**: Replaced business icon with custom Foodies icon (plate with utensils)
+- ✓ **Custom Navigation Icons**: Replaced business and profile icons with simplified Foodies icon (circle with utensils)
 - 🔄 **Vendasta API Integration**: Prepared complete integration service for real business data
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
 - ⚠️ Vendasta API requires partner credentials for accessing real business database
