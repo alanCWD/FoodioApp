@@ -17,7 +17,7 @@ import {
   insertBusinessProfileSchema,
   insertVideoReviewSchema,
 } from "@shared/schema";
-import { seedDatabase } from "./seedData";
+import { seedSampleData } from "./seedData";
 import { youtubeService } from "./youtubeService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -441,7 +441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Seeding not allowed in production" });
       }
       
-      await seedAdminData();
+      await seedSampleData();
       res.json({ message: "Database seeded successfully" });
     } catch (error) {
       console.error("Error seeding database:", error);

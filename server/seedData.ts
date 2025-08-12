@@ -2,7 +2,7 @@ import { db } from "./db";
 import { adminUsers, cityInstagramSettings, businessProfiles, users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
-export async function seedAdminData() {
+export async function seedSampleData() {
   try {
     console.log("Seeding admin data...");
 
@@ -58,6 +58,7 @@ export async function seedAdminData() {
           {
             userId: adminUserId,
             businessName: "Fisherman's Wharf Seafood Cafe",
+            businessType: "restaurant",
             description: "Fresh local seafood with stunning harbor views. Specializing in Dungeness crab, salmon, and fish & chips made from daily catches.",
             address: "1 Dallas Road, Victoria, BC V8V 1A1",
             phone: "(250) 555-0123",
@@ -72,6 +73,7 @@ export async function seedAdminData() {
           {
             userId: adminUserId,
             businessName: "Beacon Hill Bistro",
+            businessType: "restaurant",
             description: "Farm-to-table dining featuring local ingredients from Vancouver Island farms. Cozy atmosphere perfect for brunch and dinner.",
             address: "1001 Douglas Street, Victoria, BC V8W 2C5",
             phone: "(250) 555-0456",
@@ -86,6 +88,7 @@ export async function seedAdminData() {
           {
             userId: adminUserId,
             businessName: "Green Cuisine",
+            businessType: "restaurant",
             description: "Victoria's premier plant-based restaurant offering creative vegan dishes, Buddha bowls, and fresh smoothies. Locally sourced organic ingredients.",
             address: "560 Johnson Street, Victoria, BC V8W 3C6",
             phone: "(250) 555-0789",
