@@ -18,6 +18,7 @@ import {
   insertVideoReviewSchema,
 } from "@shared/schema";
 import { seedDatabase } from "./seedData";
+import { youtubeService } from "./youtubeService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -631,7 +632,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate the data
       const validatedData = insertVideoReviewSchema.parse(videoReviewData);
       
+      // Create video review first
       const videoReview = await storage.createVideoReview(validatedData);
+      
+      // Upload to YouTube in background
+      if (youtubeService.isConfigured()) {
+        // Don't await this - let it run in background
+        setTimeout(async () => {
+          try {
+            // Get business profile for context
+            const businessProfile = validatedData.businessProfileId 
+              ? await storage.getBusinessProfile(validatedData.businessProfileId)
+              : null;
+            
+            const uploadResult = await youtubeService.uploadVideoToYouTube({
+              title: validatedData.title,
+              description: validatedData.description || '',
+              videoUrl: validatedData.videoUrl,
+              thumbnailUrl: validatedData.thumbnailUrl,
+              tags: validatedData.tags || [],
+              restaurantName: businessProfile?.businessName,
+              channelId: 'foodio-victoria' // Default channel
+            });
+            
+            if (uploadResult.success) {
+              // Update video review with YouTube info
+              await storage.updateVideoReview(videoReview.id, {
+                youtubeVideoId: uploadResult.videoId,
+                youtubeChannelId: 'foodio-victoria',
+                youtubeUploadStatus: 'completed',
+                youtubeEmbedCode: uploadResult.embedCode
+              });
+              console.log(`Video review ${videoReview.id} uploaded to YouTube: ${uploadResult.videoId}`);
+            } else {
+              await storage.updateVideoReview(videoReview.id, {
+                youtubeUploadStatus: 'failed'
+              });
+              console.error(`YouTube upload failed for video review ${videoReview.id}:`, uploadResult.error);
+            }
+          } catch (error) {
+            console.error('Background YouTube upload error:', error);
+            await storage.updateVideoReview(videoReview.id, {
+              youtubeUploadStatus: 'failed'
+            });
+          }
+        }, 1000); // Start upload after 1 second
+      }
+      
       res.status(201).json(videoReview);
     } catch (error) {
       console.error("Error creating video review:", error);

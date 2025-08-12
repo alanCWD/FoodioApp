@@ -333,6 +333,12 @@ export const videoReviews = pgTable("video_reviews", {
   longitude: varchar("longitude"),
   tags: text("tags").array(), // ["great-service", "romantic", "family-friendly"]
   
+  // YouTube integration fields
+  youtubeVideoId: varchar("youtube_video_id"), // YouTube video ID after upload
+  youtubeChannelId: varchar("youtube_channel_id"), // Which channel it was uploaded to
+  youtubeUploadStatus: varchar("youtube_upload_status").default("pending"), // pending, uploading, completed, failed
+  youtubeEmbedCode: text("youtube_embed_code"), // Generated embed code for restaurant websites
+  
   // Engagement metrics
   viewsCount: integer("views_count").default(0),
   likesCount: integer("likes_count").default(0),

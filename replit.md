@@ -32,6 +32,8 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Video Review System**: Complete implementation with VocalVideo integration for mobile recording
 - ✓ **VocalVideo Integration**: Mobile-optimized video recording using VocalVideo.com service
 - ✓ **Video Navigation**: Added video reviews tab in bottom navigation
+- ✓ **YouTube Integration**: Automatic video upload to YouTube with restaurant-specific channels
+- ✓ **Restaurant Website Embedding**: Generated embed codes for restaurant websites
 - 🔄 **Vendasta API Integration**: Prepared complete integration service for real business data
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
 - ⚠️ Vendasta API requires partner credentials for accessing real business database
