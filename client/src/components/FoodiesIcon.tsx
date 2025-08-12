@@ -16,13 +16,13 @@ export function FoodiesIcon({ className = "h-6 w-6" }: FoodiesIconProps) {
       {/* Central circle (plate) - same size as search icon circle */}
       <circle cx="12" cy="12" r="8" />
       
-      {/* Left utensil (fork) with small gap */}
-      <path d="M2 6v12" />
-      <path d="M3 8v8" />
+      {/* Left utensil (fork) with gap - circle edge is at x=4, so start at x=2 */}
+      <path d="M1 8v8" />
+      <path d="M2.5 6v12" />
       
-      {/* Right utensil (knife) with small gap */}
-      <path d="M21 8v8" />
-      <path d="M22 6v12" />
+      {/* Right utensil (knife) with gap - circle edge is at x=20, so start at x=22 */}
+      <path d="M21.5 6v12" />
+      <path d="M23 8v8" />
     </svg>
   );
 }
