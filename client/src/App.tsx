@@ -13,6 +13,8 @@ import Admin from "@/pages/admin";
 import BusinessDirectory from "@/pages/business-directory";
 import BusinessProfile from "@/pages/business-profile";
 import CreateBusinessProfile from "@/pages/create-business-profile";
+import VideoReviews from "@/pages/video-reviews";
+import CreateVideoReview from "@/pages/create-video-review";
 import AuthTest from "@/pages/auth-test";
 
 function Router() {
@@ -50,6 +52,8 @@ function Router() {
             {(params) => <BusinessProfile params={params} />}
           </Route>
           <Route path="/create-business-profile" component={CreateBusinessProfile} />
+          <Route path="/video-reviews" component={VideoReviews} />
+          <Route path="/video-reviews/create" component={CreateVideoReview} />
           <Route component={NotFound} />
         </>
       )}

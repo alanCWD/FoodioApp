@@ -90,6 +90,26 @@ export interface IStorage {
   updateBusinessProfile(id: string, profile: Partial<BusinessProfile>): Promise<BusinessProfile>;
   getBusinessProfiles(limit?: number): Promise<BusinessProfileWithUser[]>;
   searchBusinessProfiles(query: string): Promise<BusinessProfileWithUser[]>;
+
+  // Video Review operations
+  createVideoReview(videoReview: InsertVideoReview): Promise<VideoReview>;
+  getVideoReviews(userId?: string): Promise<VideoReviewWithUser[]>;
+  getVideoReview(id: string): Promise<VideoReview | undefined>;
+  updateVideoReview(id: string, updates: Partial<VideoReview>): Promise<VideoReview>;
+  deleteVideoReview(id: string): Promise<void>;
+  
+  // Video Review Likes operations
+  likeVideoReview(userId: string, videoReviewId: string): Promise<VideoReviewLike>;
+  unlikeVideoReview(userId: string, videoReviewId: string): Promise<void>;
+  getVideoReviewLike(userId: string, videoReviewId: string): Promise<VideoReviewLike | undefined>;
+  
+  // Video Review Comments operations
+  createVideoReviewComment(comment: Omit<VideoReviewComment, 'id' | 'createdAt'>): Promise<VideoReviewComment & { user: User }>;
+  getVideoReviewComments(videoReviewId: string): Promise<(VideoReviewComment & { user: User })[]>;
+  deleteVideoReviewComment(id: string, userId: string): Promise<void>;
+  
+  // Video Review Views operations
+  recordVideoReviewView(view: Omit<VideoReviewView, 'id' | 'createdAt'>): Promise<VideoReviewView>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -813,6 +833,165 @@ export class DatabaseStorage implements IStorage {
       ...profile,
       user,
     })) as BusinessProfileWithUser[];
+  }
+
+  // Video Review operations
+  async createVideoReview(videoReview: InsertVideoReview): Promise<VideoReview> {
+    const [newVideoReview] = await db.insert(videoReviews).values(videoReview).returning();
+    return newVideoReview;
+  }
+
+  async getVideoReviews(userId?: string): Promise<VideoReviewWithUser[]> {
+    const videoReviewsWithUser = await db
+      .select({
+        videoReview: videoReviews,
+        user: users,
+        businessProfile: businessProfiles,
+      })
+      .from(videoReviews)
+      .innerJoin(users, eq(videoReviews.userId, users.id))
+      .leftJoin(businessProfiles, eq(videoReviews.businessProfileId, businessProfiles.id))
+      .where(userId ? eq(videoReviews.userId, userId) : undefined)
+      .orderBy(desc(videoReviews.createdAt))
+      .limit(20);
+
+    // Get likes and comments for each video review
+    const videoReviewsWithDetails = await Promise.all(
+      videoReviewsWithUser.map(async ({ videoReview, user, businessProfile }) => {
+        const [reviewLikes, reviewComments] = await Promise.all([
+          db.select().from(videoReviewLikes).where(eq(videoReviewLikes.videoReviewId, videoReview.id)),
+          db
+            .select({
+              comment: videoReviewComments,
+              user: users,
+            })
+            .from(videoReviewComments)
+            .innerJoin(users, eq(videoReviewComments.userId, users.id))
+            .where(eq(videoReviewComments.videoReviewId, videoReview.id))
+            .orderBy(desc(videoReviewComments.createdAt))
+            .limit(5),
+        ]);
+
+        return {
+          ...videoReview,
+          user,
+          businessProfile: businessProfile || undefined,
+          likes: reviewLikes,
+          comments: reviewComments.map(({ comment, user }) => ({ ...comment, user })),
+          isLiked: false, // Will be set by frontend if needed
+        } as VideoReviewWithUser;
+      })
+    );
+
+    return videoReviewsWithDetails;
+  }
+
+  async getVideoReview(id: string): Promise<VideoReview | undefined> {
+    const [videoReview] = await db.select().from(videoReviews).where(eq(videoReviews.id, id));
+    return videoReview;
+  }
+
+  async updateVideoReview(id: string, updates: Partial<VideoReview>): Promise<VideoReview> {
+    const [updatedVideoReview] = await db
+      .update(videoReviews)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(videoReviews.id, id))
+      .returning();
+    return updatedVideoReview;
+  }
+
+  async deleteVideoReview(id: string): Promise<void> {
+    await db.delete(videoReviews).where(eq(videoReviews.id, id));
+  }
+
+  // Video Review Likes operations
+  async likeVideoReview(userId: string, videoReviewId: string): Promise<VideoReviewLike> {
+    const [like] = await db.insert(videoReviewLikes).values({ userId, videoReviewId }).returning();
+    
+    // Update likes count
+    await db
+      .update(videoReviews)
+      .set({ likesCount: sql`${videoReviews.likesCount} + 1` })
+      .where(eq(videoReviews.id, videoReviewId));
+    
+    return like;
+  }
+
+  async unlikeVideoReview(userId: string, videoReviewId: string): Promise<void> {
+    await db
+      .delete(videoReviewLikes)
+      .where(and(eq(videoReviewLikes.userId, userId), eq(videoReviewLikes.videoReviewId, videoReviewId)));
+    
+    // Update likes count
+    await db
+      .update(videoReviews)
+      .set({ likesCount: sql`${videoReviews.likesCount} - 1` })
+      .where(eq(videoReviews.id, videoReviewId));
+  }
+
+  async getVideoReviewLike(userId: string, videoReviewId: string): Promise<VideoReviewLike | undefined> {
+    const [like] = await db
+      .select()
+      .from(videoReviewLikes)
+      .where(and(eq(videoReviewLikes.userId, userId), eq(videoReviewLikes.videoReviewId, videoReviewId)));
+    return like;
+  }
+
+  // Video Review Comments operations
+  async createVideoReviewComment(comment: Omit<VideoReviewComment, 'id' | 'createdAt'>): Promise<VideoReviewComment & { user: User }> {
+    const [newComment] = await db.insert(videoReviewComments).values(comment).returning();
+    
+    // Update comments count
+    await db
+      .update(videoReviews)
+      .set({ commentsCount: sql`${videoReviews.commentsCount} + 1` })
+      .where(eq(videoReviews.id, comment.videoReviewId));
+    
+    // Get user info
+    const [user] = await db.select().from(users).where(eq(users.id, comment.userId));
+    
+    return { ...newComment, user };
+  }
+
+  async getVideoReviewComments(videoReviewId: string): Promise<(VideoReviewComment & { user: User })[]> {
+    const comments = await db
+      .select({
+        comment: videoReviewComments,
+        user: users,
+      })
+      .from(videoReviewComments)
+      .innerJoin(users, eq(videoReviewComments.userId, users.id))
+      .where(eq(videoReviewComments.videoReviewId, videoReviewId))
+      .orderBy(desc(videoReviewComments.createdAt));
+
+    return comments.map(({ comment, user }) => ({ ...comment, user }));
+  }
+
+  async deleteVideoReviewComment(id: string, userId: string): Promise<void> {
+    const [comment] = await db.select().from(videoReviewComments).where(eq(videoReviewComments.id, id));
+    
+    if (comment && comment.userId === userId) {
+      await db.delete(videoReviewComments).where(eq(videoReviewComments.id, id));
+      
+      // Update comments count
+      await db
+        .update(videoReviews)
+        .set({ commentsCount: sql`${videoReviews.commentsCount} - 1` })
+        .where(eq(videoReviews.id, comment.videoReviewId));
+    }
+  }
+
+  // Video Review Views operations
+  async recordVideoReviewView(view: Omit<VideoReviewView, 'id' | 'createdAt'>): Promise<VideoReviewView> {
+    const [newView] = await db.insert(videoReviewViews).values(view).returning();
+    
+    // Update views count
+    await db
+      .update(videoReviews)
+      .set({ viewsCount: sql`${videoReviews.viewsCount} + 1` })
+      .where(eq(videoReviews.id, view.videoReviewId));
+    
+    return newView;
   }
 }
 

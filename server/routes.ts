@@ -15,6 +15,7 @@ import {
   insertStorySchema, 
   insertCommentSchema,
   insertBusinessProfileSchema,
+  insertVideoReviewSchema,
 } from "@shared/schema";
 import { seedDatabase } from "./seedData";
 
@@ -595,6 +596,168 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error searching business profiles:", error);
       res.status(500).json({ message: "Failed to search business profiles" });
+    }
+  });
+
+  // Video Review routes
+  app.get("/api/video-reviews", async (req, res) => {
+    try {
+      const videoReviewsData = await storage.getVideoReviews();
+      res.json(videoReviewsData);
+    } catch (error) {
+      console.error("Error fetching video reviews:", error);
+      res.status(500).json({ message: "Failed to fetch video reviews" });
+    }
+  });
+
+  app.get("/api/video-reviews/:id", async (req, res) => {
+    try {
+      const videoReview = await storage.getVideoReview(req.params.id);
+      if (!videoReview) {
+        return res.status(404).json({ message: "Video review not found" });
+      }
+      res.json(videoReview);
+    } catch (error) {
+      console.error("Error fetching video review:", error);
+      res.status(500).json({ message: "Failed to fetch video review" });
+    }
+  });
+
+  app.post("/api/video-reviews", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const videoReviewData = { ...req.body, userId };
+      
+      // Validate the data
+      const validatedData = insertVideoReviewSchema.parse(videoReviewData);
+      
+      const videoReview = await storage.createVideoReview(validatedData);
+      res.status(201).json(videoReview);
+    } catch (error) {
+      console.error("Error creating video review:", error);
+      res.status(500).json({ message: "Failed to create video review" });
+    }
+  });
+
+  app.put("/api/video-reviews/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const videoReview = await storage.getVideoReview(req.params.id);
+      
+      if (!videoReview) {
+        return res.status(404).json({ message: "Video review not found" });
+      }
+      
+      if (videoReview.userId !== userId) {
+        return res.status(403).json({ message: "You can only edit your own video reviews" });
+      }
+      
+      const updatedVideoReview = await storage.updateVideoReview(req.params.id, req.body);
+      res.json(updatedVideoReview);
+    } catch (error) {
+      console.error("Error updating video review:", error);
+      res.status(500).json({ message: "Failed to update video review" });
+    }
+  });
+
+  app.delete("/api/video-reviews/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const videoReview = await storage.getVideoReview(req.params.id);
+      
+      if (!videoReview) {
+        return res.status(404).json({ message: "Video review not found" });
+      }
+      
+      if (videoReview.userId !== userId) {
+        return res.status(403).json({ message: "You can only delete your own video reviews" });
+      }
+      
+      await storage.deleteVideoReview(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting video review:", error);
+      res.status(500).json({ message: "Failed to delete video review" });
+    }
+  });
+
+  // Video Review Likes
+  app.post("/api/video-reviews/:id/like", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const videoReviewId = req.params.id;
+      
+      const like = await storage.likeVideoReview(userId, videoReviewId);
+      res.status(201).json(like);
+    } catch (error) {
+      console.error("Error liking video review:", error);
+      res.status(500).json({ message: "Failed to like video review" });
+    }
+  });
+
+  app.delete("/api/video-reviews/:id/like", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const videoReviewId = req.params.id;
+      
+      await storage.unlikeVideoReview(userId, videoReviewId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error unliking video review:", error);
+      res.status(500).json({ message: "Failed to unlike video review" });
+    }
+  });
+
+  // Video Review Comments
+  app.get("/api/video-reviews/:id/comments", async (req, res) => {
+    try {
+      const comments = await storage.getVideoReviewComments(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching video review comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/video-reviews/:id/comments", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const videoReviewId = req.params.id;
+      
+      const comment = await storage.createVideoReviewComment({
+        userId,
+        videoReviewId,
+        content: req.body.content,
+        parentCommentId: req.body.parentCommentId,
+      });
+      
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error creating video review comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  // Video Review Views (for analytics)
+  app.post("/api/video-reviews/:id/view", async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub; // Optional for anonymous views
+      const videoReviewId = req.params.id;
+      const ipAddress = req.ip;
+      const userAgent = req.get('User-Agent');
+      
+      await storage.recordVideoReviewView({
+        userId,
+        videoReviewId,
+        ipAddress,
+        userAgent,
+        viewDuration: req.body.viewDuration,
+      });
+      
+      res.status(201).json({ message: "View recorded" });
+    } catch (error) {
+      console.error("Error recording video review view:", error);
+      res.status(500).json({ message: "Failed to record view" });
     }
   });
 

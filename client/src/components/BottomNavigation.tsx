@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Home, Search, PlusSquare, Building2, User } from "lucide-react";
+import { Home, Search, PlusSquare, Building2, User, Video } from "lucide-react";
 
 interface BottomNavigationProps {
   currentUserId?: string;
@@ -25,6 +25,11 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
       path: "#",
       label: "Create",
       onClick: onCreatePost,
+    },
+    {
+      icon: Video,
+      path: "/video-reviews",
+      label: "Videos",
     },
     {
       icon: Building2,
@@ -54,7 +59,8 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
           const isActive = location === item.path || 
             (item.path === "/" && location === "/") ||
             (item.path === "/profile" && location.startsWith("/profile")) ||
-            (item.path === "/businesses" && (location.startsWith("/business") || location === "/businesses"));
+            (item.path === "/businesses" && (location.startsWith("/business") || location === "/businesses")) ||
+            (item.path === "/video-reviews" && location.startsWith("/video-reviews"));
 
           return (
             <button

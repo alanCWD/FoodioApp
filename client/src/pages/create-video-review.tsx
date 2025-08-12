@@ -1,0 +1,435 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { z } from "zod";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import { insertVideoReviewSchema, BusinessProfile } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { Star, Upload, Video, MapPin } from "lucide-react";
+import type { UploadResult } from '@uppy/core';
+
+const createVideoReviewSchema = insertVideoReviewSchema.extend({
+  rating: z.number().min(1).max(5),
+  title: z.string().min(1, "Title is required"),
+  videoUrl: z.string().min(1, "Video is required"),
+  thumbnailUrl: z.string().min(1, "Thumbnail is required"),
+});
+
+type CreateVideoReviewForm = z.infer<typeof createVideoReviewSchema>;
+
+const cuisineTypes = [
+  "Italian", "Chinese", "Japanese", "Mexican", "Indian", "Thai", "French", 
+  "Mediterranean", "American", "Korean", "Vietnamese", "Greek", "Spanish", 
+  "Lebanese", "Ethiopian", "Moroccan", "Brazilian", "Peruvian", "Fusion"
+];
+
+const priceRanges = [
+  { value: "$", label: "$ - Budget friendly" },
+  { value: "$$", label: "$$ - Moderate" },
+  { value: "$$$", label: "$$$ - Expensive" },
+  { value: "$$$$", label: "$$$$ - Very expensive" },
+];
+
+const commonTags = [
+  "great-service", "romantic", "family-friendly", "casual-dining", "fine-dining",
+  "outdoor-seating", "good-for-groups", "date-night", "business-lunch", "brunch",
+  "late-night", "vegetarian-friendly", "vegan-options", "gluten-free", "kid-friendly"
+];
+
+export default function CreateVideoReview() {
+  const [location, navigate] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [videoUrl, setVideoUrl] = useState<string>("");
+  const [thumbnailUrl, setThumbnailUrl] = useState<string>("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
+  const { data: businessProfiles } = useQuery<BusinessProfile[]>({
+    queryKey: ["/api/business-profiles"],
+  });
+
+  const form = useForm<CreateVideoReviewForm>({
+    resolver: zodResolver(createVideoReviewSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      rating: 5,
+      cuisine: "",
+      priceRange: "",
+      dishReviewed: "",
+      location: "",
+      tags: [],
+      businessProfileId: "",
+      videoUrl: "",
+      thumbnailUrl: "",
+      duration: 0,
+      isPublic: true,
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: CreateVideoReviewForm) => {
+      return apiRequest("/api/video-reviews", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success!",
+        description: "Your video review has been created successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/video-reviews"] });
+      navigate("/video-reviews");
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to create video review. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Error creating video review:", error);
+    },
+  });
+
+  const handleVideoUpload = async () => {
+    return apiRequest("/api/objects/upload", {
+      method: "POST",
+    }).then((response: { uploadURL: string }) => ({
+      method: 'PUT' as const,
+      url: response.uploadURL,
+    }));
+  };
+
+  const handleVideoUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful[0]) {
+      const uploadedUrl = result.successful[0].uploadURL;
+      if (uploadedUrl) {
+        setVideoUrl(uploadedUrl);
+        setThumbnailUrl(uploadedUrl); // For now, use same URL for thumbnail
+        form.setValue('videoUrl', uploadedUrl);
+        form.setValue('thumbnailUrl', uploadedUrl);
+        toast({
+          title: "Video uploaded!",
+          description: "Your video has been uploaded successfully.",
+        });
+      }
+    }
+  };
+
+  const handleTagToggle = (tag: string) => {
+    setSelectedTags(prev => {
+      const newTags = prev.includes(tag) 
+        ? prev.filter(t => t !== tag)
+        : [...prev, tag];
+      form.setValue('tags', newTags);
+      return newTags;
+    });
+  };
+
+  const onSubmit = (data: CreateVideoReviewForm) => {
+    if (!videoUrl) {
+      toast({
+        title: "Video required",
+        description: "Please upload a video before submitting your review.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createMutation.mutate({
+      ...data,
+      tags: selectedTags,
+      videoUrl,
+      thumbnailUrl,
+    });
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="max-w-2xl mx-auto">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Video className="h-6 w-6" />
+              Create Video Review
+            </CardTitle>
+            <CardDescription>
+              Share your dining experience with the Foodio community through a video review
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                {/* Video Upload */}
+                <div className="space-y-3">
+                  <Label className="text-base font-semibold">Video Upload</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Video className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                    <ObjectUploader
+                      maxNumberOfFiles={1}
+                      maxFileSize={100 * 1024 * 1024} // 100MB for videos
+                      onGetUploadParameters={handleVideoUpload}
+                      onComplete={handleVideoUploadComplete}
+                      buttonClassName="mb-4"
+                    >
+                      <Upload className="h-4 w-4 mr-2" />
+                      Upload Video
+                    </ObjectUploader>
+                    {videoUrl && (
+                      <p className="text-sm text-green-600 mt-2">✅ Video uploaded successfully</p>
+                    )}
+                    <p className="text-xs text-gray-500 mt-2">
+                      Supported formats: MP4, MOV, AVI (max 100MB)
+                    </p>
+                  </div>
+                </div>
+
+                {/* Basic Info */}
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Review Title</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Amazing pasta at Little Italy!" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Tell us about your experience..."
+                          className="resize-none"
+                          rows={4}
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Share details about the food, service, and atmosphere
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Rating */}
+                <FormField
+                  control={form.control}
+                  name="rating"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Rating</FormLabel>
+                      <FormControl>
+                        <div className="flex items-center gap-2">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => field.onChange(star)}
+                              className="p-1"
+                            >
+                              <Star 
+                                className={`h-6 w-6 ${
+                                  star <= field.value 
+                                    ? 'fill-yellow-400 text-yellow-400' 
+                                    : 'text-gray-300'
+                                }`} 
+                              />
+                            </button>
+                          ))}
+                          <span className="ml-2 text-sm text-gray-600">
+                            {field.value}/5 stars
+                          </span>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Restaurant Selection */}
+                <FormField
+                  control={form.control}
+                  name="businessProfileId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Restaurant (Optional)</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a restaurant" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {businessProfiles?.map((profile) => (
+                            <SelectItem key={profile.id} value={profile.id}>
+                              {profile.businessName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>
+                        Link your review to a specific restaurant
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Location and Details */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="cuisine"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Cuisine Type</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select cuisine" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {cuisineTypes.map((cuisine) => (
+                              <SelectItem key={cuisine} value={cuisine.toLowerCase()}>
+                                {cuisine}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="priceRange"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price Range</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select price range" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {priceRanges.map((range) => (
+                              <SelectItem key={range.value} value={range.value}>
+                                {range.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="dishReviewed"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Dish Reviewed (Optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Margherita Pizza, Beef Tacos" {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        What specific dish did you try?
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        Location
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Downtown Victoria, BC" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Tags */}
+                <div className="space-y-3">
+                  <Label className="text-base font-semibold">Tags</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {commonTags.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => handleTagToggle(tag)}
+                        className={`px-3 py-1 text-sm rounded-full border transition-colors ${
+                          selectedTags.includes(tag)
+                            ? 'bg-foodio-orange text-white border-foodio-orange'
+                            : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                        }`}
+                      >
+                        #{tag}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500">
+                    Select tags that describe your experience
+                  </p>
+                </div>
+
+                {/* Submit Button */}
+                <div className="flex gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate("/video-reviews")}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit" 
+                    className="flex-1 bg-foodio-orange hover:bg-foodio-orange-dark"
+                    disabled={createMutation.isPending || !videoUrl}
+                  >
+                    {createMutation.isPending ? "Creating..." : "Create Review"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

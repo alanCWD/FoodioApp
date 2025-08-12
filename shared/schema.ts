@@ -307,3 +307,177 @@ export type StoryWithUser = Story & {
 export type BusinessProfileWithUser = BusinessProfile & {
   user: User;
 };
+
+// Video Reviews
+export const videoReviews = pgTable("video_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  businessProfileId: varchar("business_profile_id").references(() => businessProfiles.id, { onDelete: "cascade" }),
+  
+  // Video content
+  videoUrl: varchar("video_url").notNull(), // Object storage URL
+  thumbnailUrl: varchar("thumbnail_url").notNull(), // Video thumbnail
+  title: varchar("title").notNull(),
+  description: text("description"),
+  duration: integer("duration"), // Duration in seconds
+  
+  // Review details
+  rating: integer("rating").notNull(), // 1-5 stars
+  priceRange: varchar("price_range"), // "$", "$$", "$$$", "$$$$"
+  cuisine: varchar("cuisine"),
+  dishReviewed: varchar("dish_reviewed"), // Specific dish name
+  
+  // Location and tagging
+  location: varchar("location"),
+  latitude: varchar("latitude"),
+  longitude: varchar("longitude"),
+  tags: text("tags").array(), // ["great-service", "romantic", "family-friendly"]
+  
+  // Engagement metrics
+  viewsCount: integer("views_count").default(0),
+  likesCount: integer("likes_count").default(0),
+  commentsCount: integer("comments_count").default(0),
+  sharesCount: integer("shares_count").default(0),
+  
+  // Moderation and status
+  isPublic: boolean("is_public").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  moderationStatus: varchar("moderation_status").default("approved"), // "pending", "approved", "rejected"
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Video Review Likes
+export const videoReviewLikes = pgTable("video_review_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  videoReviewId: varchar("video_review_id").notNull().references(() => videoReviews.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Video Review Comments
+export const videoReviewComments = pgTable("video_review_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  videoReviewId: varchar("video_review_id").notNull().references(() => videoReviews.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  parentCommentId: varchar("parent_comment_id").references(() => videoReviewComments.id, { onDelete: "cascade" }), // For reply threads
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Video Review Views (for analytics)
+export const videoReviewViews = pgTable("video_review_views", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }), // Nullable for anonymous views
+  videoReviewId: varchar("video_review_id").notNull().references(() => videoReviews.id, { onDelete: "cascade" }),
+  ipAddress: varchar("ip_address"), // For anonymous view tracking
+  userAgent: text("user_agent"),
+  viewDuration: integer("view_duration"), // How long they watched in seconds
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Video Review Relations
+export const videoReviewsRelations = relations(videoReviews, ({ one, many }) => ({
+  user: one(users, {
+    fields: [videoReviews.userId],
+    references: [users.id],
+  }),
+  businessProfile: one(businessProfiles, {
+    fields: [videoReviews.businessProfileId],
+    references: [businessProfiles.id],
+  }),
+  likes: many(videoReviewLikes),
+  comments: many(videoReviewComments),
+  views: many(videoReviewViews),
+}));
+
+export const videoReviewLikesRelations = relations(videoReviewLikes, ({ one }) => ({
+  user: one(users, {
+    fields: [videoReviewLikes.userId],
+    references: [users.id],
+  }),
+  videoReview: one(videoReviews, {
+    fields: [videoReviewLikes.videoReviewId],
+    references: [videoReviews.id],
+  }),
+}));
+
+export const videoReviewCommentsRelations = relations(videoReviewComments, ({ one, many }) => ({
+  user: one(users, {
+    fields: [videoReviewComments.userId],
+    references: [users.id],
+  }),
+  videoReview: one(videoReviews, {
+    fields: [videoReviewComments.videoReviewId],
+    references: [videoReviews.id],
+  }),
+  parentComment: one(videoReviewComments, {
+    fields: [videoReviewComments.parentCommentId],
+    references: [videoReviewComments.id],
+    relationName: "parent",
+  }),
+  replies: many(videoReviewComments, { relationName: "parent" }),
+}));
+
+export const videoReviewViewsRelations = relations(videoReviewViews, ({ one }) => ({
+  user: one(users, {
+    fields: [videoReviewViews.userId],
+    references: [users.id],
+  }),
+  videoReview: one(videoReviews, {
+    fields: [videoReviewViews.videoReviewId],
+    references: [videoReviews.id],
+  }),
+}));
+
+// Video Review Types
+export type VideoReview = typeof videoReviews.$inferSelect;
+export type InsertVideoReview = typeof videoReviews.$inferInsert;
+export const insertVideoReviewSchema = createInsertSchema(videoReviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  viewsCount: true,
+  likesCount: true,
+  commentsCount: true,
+  sharesCount: true,
+});
+
+export type VideoReviewLike = typeof videoReviewLikes.$inferSelect;
+export type VideoReviewComment = typeof videoReviewComments.$inferSelect;
+export type VideoReviewView = typeof videoReviewViews.$inferSelect;
+
+// Extended types for API responses
+export type VideoReviewWithUser = VideoReview & {
+  user: User;
+  businessProfile?: BusinessProfile;
+  likes: VideoReviewLike[];
+  comments: (VideoReviewComment & { user: User })[];
+  isLiked?: boolean;
+};
+
+// Update users relations to include video reviews
+export const usersRelationsUpdated = relations(users, ({ many, one }) => ({
+  posts: many(posts),
+  stories: many(stories),
+  likes: many(likes),
+  comments: many(comments),
+  following: many(follows, { relationName: "follower" }),
+  followers: many(follows, { relationName: "following" }),
+  saves: many(saves),
+  businessProfile: one(businessProfiles),
+  videoReviews: many(videoReviews),
+  videoReviewLikes: many(videoReviewLikes),
+  videoReviewComments: many(videoReviewComments),
+}));
+
+// Update business profiles relations to include video reviews
+export const businessProfileRelationsUpdated = relations(businessProfiles, ({ one, many }) => ({
+  user: one(users, {
+    fields: [businessProfiles.userId],
+    references: [users.id],
+  }),
+  posts: many(posts),
+  videoReviews: many(videoReviews),
+}));
