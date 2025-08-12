@@ -449,6 +449,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint to simulate complete video creation workflow
+  app.post("/api/test-video-workflow", async (req, res) => {
+    try {
+      const {
+        businessId,
+        title = "Amazing Dungeness Crab Experience",
+        description = "Fresh local seafood with stunning harbor views at Fisherman's Wharf",
+        rating = 5,
+        dishReviewed = "Dungeness Crab Platter"
+      } = req.body;
+
+      if (!businessId) {
+        return res.status(400).json({ error: "businessId is required" });
+      }
+
+      // Simulate VocalVideo response data
+      const mockVideoData = {
+        videoUrl: "https://cdn.vocalvideo.com/simulated-video-" + Date.now() + ".mp4",
+        thumbnailUrl: "https://cdn.vocalvideo.com/simulated-thumb-" + Date.now() + ".jpg",
+        duration: 120,
+        recordingId: "vv-simulation-" + Date.now()
+      };
+
+      console.log("Testing YouTube upload with simulated data...");
+      
+      // Test YouTube upload
+      const youtubeResult = await youtubeService.uploadVideo({
+        title: title,
+        description: description,
+        videoUrl: mockVideoData.videoUrl,
+        thumbnailUrl: mockVideoData.thumbnailUrl,
+        tags: ["foodie", "victoria", "restaurant-review", "seafood"],
+        restaurantName: "Victoria Restaurant"
+      });
+
+      console.log("YouTube upload simulation result:", youtubeResult);
+
+      res.json({
+        success: true,
+        message: "Video workflow simulation completed",
+        data: {
+          mockVideoData,
+          youtubeResult,
+          workflow: {
+            step1: "VocalVideo recording simulated",
+            step2: "YouTube upload tested",
+            step3: "Embed code generated",
+            step4: "Ready for database storage"
+          }
+        }
+      });
+
+    } catch (error) {
+      console.error("Error in video workflow simulation:", error);
+      res.status(500).json({
+        success: false,
+        error: error.message,
+        message: "Video workflow simulation failed"
+      });
+    }
+  });
+
   // Admin routes
   app.get('/api/admin/status', isAuthenticated, async (req: any, res) => {
     try {
