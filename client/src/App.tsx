@@ -1,4 +1,5 @@
 import { Switch, Route } from "wouter";
+import { lazy } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -19,6 +20,8 @@ import VideoCallback from "@/pages/video-callback";
 import YouTubeEmbedGenerator from "@/pages/youtube-embed-generator";
 import Foodies from "@/pages/foodies";
 import AuthTest from "@/pages/auth-test";
+
+const TestVocalVideo = lazy(() => import("@/pages/test-vocalvideo"));
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -59,7 +62,7 @@ function Router() {
           <Route path="/video-reviews/create" component={CreateVideoReview} />
           <Route path="/video-reviews/callback" component={VideoCallback} />
           <Route path="/youtube-embed" component={YouTubeEmbedGenerator} />
-          <Route path="/test-vocalvideo" component={lazy(() => import("@/pages/test-vocalvideo"))} />
+          <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
           <Route component={NotFound} />
         </>
