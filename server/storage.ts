@@ -329,32 +329,32 @@ export class DatabaseStorage implements IStorage {
 
     // Convert business profiles to story format for carousel display
     const businessStories: StoryWithUser[] = businessProfilesData.map(({ profile, user }) => {
-      // Assign specific images for each restaurant
-      let imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Default fallback
+      // Use actual post images instead of generic Foodio/Victoria images
+      let imageUrl = 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400&h=400&fit=crop'; // Default food image
       
-      // Map images based on restaurant type/cuisine for better visual variety
+      // Map each business to specific post images from the actual posts
       switch (profile.businessName) {
         case "Fisherman's Wharf Seafood Cafe":
-          imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Seafood/waterfront
+          imageUrl = 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&h=400&fit=crop'; // Seafood dish
           break;
         case "Beacon Hill Bistro":
-          imageUrl = '/attached_assets/foodiohome_1755059061196.jpg'; // Bistro/fine dining
+          imageUrl = 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=400&fit=crop'; // Elegant plating
           break;
         case "Green Cuisine":
-          imageUrl = '/attached_assets/Foodio QR_1754952556280.png'; // Organic/healthy
+          imageUrl = 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop'; // Healthy/vegan bowl
           break;
         default:
-          // Assign based on business type keywords
+          // Assign based on business type using post images
           if (profile.businessName.toLowerCase().includes('seafood') || 
               profile.businessName.toLowerCase().includes('wharf') ||
               profile.businessName.toLowerCase().includes('harbour')) {
-            imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg';
+            imageUrl = 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&h=400&fit=crop';
           } else if (profile.businessName.toLowerCase().includes('bistro') || 
                      profile.businessName.toLowerCase().includes('cafe') ||
                      profile.businessName.toLowerCase().includes('restaurant')) {
-            imageUrl = '/attached_assets/foodiohome_1755059061196.jpg';
+            imageUrl = 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=400&fit=crop';
           } else {
-            imageUrl = '/attached_assets/Foodio QR_1754952556280.png';
+            imageUrl = 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop';
           }
       }
 
@@ -373,12 +373,12 @@ export class DatabaseStorage implements IStorage {
       };
     });
 
-    // Add additional business stories with smart image mapping
+    // Add additional business stories using actual post images (no Foodio/Victoria generic images)
     const additionalBusinessStories: StoryWithUser[] = [
       {
         id: `business-extra-1`,
         userId: "46036792",
-        imageUrl: '/attached_assets/victoria food scene_1754969211138.jpg', // Harbour = seafood theme
+        imageUrl: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&h=400&fit=crop', // Seafood dish for harbour restaurant
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -386,7 +386,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Victoria",
           lastName: "Harbour Restaurant",
-          profileImageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+          profileImageUrl: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
@@ -403,7 +403,7 @@ export class DatabaseStorage implements IStorage {
       {
         id: `business-extra-2`,
         userId: "46036792",
-        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg', // Cafe = bistro theme
+        imageUrl: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=400&fit=crop', // Elegant plating for cafe
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -411,7 +411,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Inner",
           lastName: "Harbour Cafe",
-          profileImageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+          profileImageUrl: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
@@ -428,7 +428,7 @@ export class DatabaseStorage implements IStorage {
       {
         id: `business-extra-3`,
         userId: "46036792",
-        imageUrl: '/attached_assets/Foodio QR_1754952556280.png', // Organic = healthy theme
+        imageUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop', // Healthy bowl for organic market
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -436,7 +436,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Organic",
           lastName: "Market",
-          profileImageUrl: '/attached_assets/Foodio QR_1754952556280.png',
+          profileImageUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
@@ -450,11 +450,11 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       },
-      // Add more variety with additional restaurants
+      // Add more variety with additional restaurants using post images
       {
         id: `business-extra-4`,
         userId: "46036792",
-        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+        imageUrl: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop', // Food photography for downtown bistro
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -462,7 +462,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Downtown",
           lastName: "Bistro",
-          profileImageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+          profileImageUrl: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
@@ -479,7 +479,7 @@ export class DatabaseStorage implements IStorage {
       {
         id: `business-extra-5`,
         userId: "46036792",
-        imageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+        imageUrl: 'https://images.unsplash.com/photo-1565895405229-71886693b2ab?w=400&h=400&fit=crop', // Seafood dish for seaside restaurant
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -487,7 +487,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Seaside",
           lastName: "Seafood",
-          profileImageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+          profileImageUrl: 'https://images.unsplash.com/photo-1565895405229-71886693b2ab?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
@@ -501,11 +501,11 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       },
-      // Add Jam Café Victoria
+      // Add Jam Café Victoria with proper post image
       {
         id: `business-extra-6`,
         userId: "46036792",
-        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg', // Cafe brunch theme
+        imageUrl: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=400&fit=crop', // Coffee/breakfast for Jam Café
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -513,7 +513,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Jam",
           lastName: "Café Victoria",
-          profileImageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+          profileImageUrl: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
