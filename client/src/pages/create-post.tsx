@@ -22,7 +22,7 @@ export default function CreatePost() {
   const queryClient = useQueryClient();
   
   const [imageUrl, setImageUrl] = useState("");
-  const [caption, setCaption] = useState("");
+  const [reviewTitle, setReviewTitle] = useState("");
   const [selectedRestaurant, setSelectedRestaurant] = useState("");
   const [hashtags, setHashtags] = useState("");
 
@@ -60,7 +60,7 @@ export default function CreatePost() {
 
       await apiRequest("POST", "/api/posts", {
         imageUrl,
-        caption: caption || null,
+        caption: reviewTitle || null,
         location: selectedRestaurant ? `Restaurant: ${selectedRestaurant}` : null,
         cuisine: null,
         hashtags: hashtagsArray.length > 0 ? hashtagsArray : null,
@@ -190,17 +190,20 @@ export default function CreatePost() {
             </div>
           </div>
 
-          {/* Caption */}
+          {/* Review Title */}
           <div>
-            <Label htmlFor="caption" className="text-base font-medium">Caption</Label>
-            <Textarea
-              id="caption"
-              placeholder="Write a caption..."
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              className="mt-2 min-h-[80px] resize-none"
-              rows={3}
+            <Label htmlFor="reviewTitle" className="text-base font-medium">Review Title</Label>
+            <Input
+              id="reviewTitle"
+              type="text"
+              placeholder="Give your review a catchy title..."
+              value={reviewTitle}
+              onChange={(e) => setReviewTitle(e.target.value)}
+              className="mt-2"
             />
+            <p className="text-xs text-gray-500 mt-1">
+              This will be the main title for your review
+            </p>
           </div>
 
           {/* Restaurant */}
