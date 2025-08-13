@@ -9,9 +9,12 @@ import { VideoReviewWithUser } from "@shared/schema";
 import { Heart, MessageCircle, Eye, Star, Play, Clock, MapPin } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
+import { BottomNavigation } from "@/components/BottomNavigation";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function VideoReviews() {
   const [likedReviews, setLikedReviews] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const { data: videoReviews, isLoading } = useQuery<VideoReviewWithUser[]>({
@@ -70,8 +73,8 @@ export default function VideoReviews() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
+      <div className="max-w-md mx-auto bg-white min-h-screen relative">
+        <div className="px-4 py-8">
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-3xl font-bold">Video Reviews</h1>
             <Button disabled>Loading...</Button>
@@ -88,13 +91,14 @@ export default function VideoReviews() {
             ))}
           </div>
         </div>
+        <BottomNavigation currentUserId={user?.id} />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="max-w-md mx-auto bg-white min-h-screen relative">
+      <div className="px-4 py-8 pb-20">
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Video Reviews</h1>
@@ -249,6 +253,7 @@ export default function VideoReviews() {
           </div>
         )}
       </div>
+      <BottomNavigation currentUserId={user?.id} />
     </div>
   );
 }
