@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { adminUsers, cityInstagramSettings, businessProfiles, users } from "@shared/schema";
+import { adminUsers, cityInstagramSettings, businessProfiles, users, stories, posts } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 export async function seedSampleData() {
@@ -103,6 +103,59 @@ export async function seedSampleData() {
         ]);
         console.log("Added sample business profiles");
       }
+    }
+
+    // Add sample stories if none exist
+    const existingStories = await db.select().from(stories).limit(1);
+    const sampleBusinessUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, adminUserId))
+      .limit(1);
+      
+    if (existingStories.length === 0 && sampleBusinessUser.length > 0) {
+      // Create sample posts first if none exist
+      const existingPosts = await db.select().from(posts).limit(1);
+      if (existingPosts.length === 0) {
+        await db.insert(posts).values([
+          {
+            userId: adminUserId,
+            imageUrl: "/attached_assets/victoria food scene_1754969211138.jpg",
+            caption: "Exploring Victoria's amazing food scene! 🍽️ #VictoriaEats #LocalFood",
+            location: "Victoria, BC",
+            latitude: "48.4284",
+            longitude: "-123.3656",
+            hashtags: ["VictoriaEats", "LocalFood", "FoodScene", "YYJ"],
+            cuisine: "Mixed",
+          },
+          {
+            userId: adminUserId,
+            imageUrl: "/attached_assets/Foodio QR_1754952556280.png", 
+            caption: "Love discovering new restaurants with Foodio! Perfect for finding hidden gems in Victoria 🎯",
+            location: "Downtown Victoria",
+            latitude: "48.4284",
+            longitude: "-123.3656",
+            hashtags: ["Foodio", "RestaurantDiscovery", "VictoriaBC", "FoodieLife"],
+            cuisine: "Mixed",
+          }
+        ]);
+        console.log("Added sample posts");
+      }
+
+      // Now add sample stories
+      await db.insert(stories).values([
+        {
+          userId: adminUserId,
+          imageUrl: "/attached_assets/victoria food scene_1754969211138.jpg",
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
+        },
+        {
+          userId: adminUserId,
+          imageUrl: "/attached_assets/Foodio QR_1754952556280.png",
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
+        }
+      ]);
+      console.log("Added sample stories");
     }
 
     console.log("Admin data seeded successfully");

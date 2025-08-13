@@ -105,7 +105,7 @@ export default function Home() {
           {/* Your Story - Add Story Circle */}
           <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
             <StoryCircle
-              user={user}
+              user={user || null}
               isYourStory={true}
               onClick={() => setShowCreateModal(true)}
             />
@@ -180,7 +180,7 @@ export default function Home() {
             <PostCard
               key={post.id}
               post={post}
-              currentUserId={user?.id?.toString() || ""}
+              currentUserId={user?.id || ""}
             />
           ))
         )}
@@ -188,7 +188,7 @@ export default function Home() {
 
       {/* Bottom Navigation */}
       <BottomNavigation
-        currentUserId={user?.id?.toString() || ""}
+        currentUserId={user?.id || ""}
         onCreatePost={() => setShowCreateModal(true)}
       />
 
