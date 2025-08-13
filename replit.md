@@ -14,6 +14,13 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### January 13, 2025
+- ✓ **Simplified Video Review Form**: Created streamlined interface removing unnecessary barriers
+- ✓ **Real VocalVideo Integration**: Connected to actual VocalVideo campaign page (https://vocalvideo.com/c/foodio)
+- ✓ **Form Validation**: Reduced to essential fields only - restaurant, title, rating, hashtags
+- ✓ **Manual Completion Workflow**: Users record on VocalVideo and return to submit review
+- ✓ **API Error Resolution**: Fixed fetch parameter ordering and JSON response parsing issues
+
 ### January 11, 2025
 - ✓ Renamed "Instagram Clone" to "Foodio" in admin panel navigation
 - ✓ Replaced emoji gear icon with professional SVG gear icon matching other header icons
@@ -30,16 +37,18 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Navigation Integration**: Added businesses tab in bottom navigation for easy access
 - ✓ **Sample Business Data**: Created Victoria, BC restaurant profiles for testing
 - ✓ **Video Review System**: Complete implementation with VocalVideo integration for mobile recording
-- ✓ **VocalVideo Integration**: Mobile-optimized video recording using VocalVideo.com service
+- ✓ **VocalVideo Integration**: Direct integration with VocalVideo campaign page (https://vocalvideo.com/c/foodio)
 - ✓ **Video Navigation**: Added video reviews tab in bottom navigation
 - ✓ **YouTube Integration**: Automatic video upload to YouTube with restaurant-specific channels
 - ✓ **Restaurant Website Embedding**: Generated embed codes for restaurant websites
 - ✓ **Foodies Collaborator Page**: Instagram-style feed featuring team members and content creators
 - ✓ **Custom Navigation Icons**: Replaced business and profile icons with simplified Foodies icon (circle with utensils)
+- ✓ **Simplified Video Review Form**: Streamlined interface with minimal barriers - restaurant dropdown, title, rating, hashtags only
+- ✓ **Real VocalVideo Integration**: Uses actual VocalVideo campaign page for authentic video testimonials
+- ✓ **Manual Video Completion**: Users record on VocalVideo platform and return to complete review submission
 - 🔄 **Vendasta API Integration**: Credentials configured, API endpoints returning 404 - requires Partner API access level
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
 - ⚠️ Vendasta API requires partner credentials for accessing real business database
-- ⚠️ Video reviews database schema needs migration (run `npm run db:push`)
 
 ## Multi-City Expansion Architecture
 
