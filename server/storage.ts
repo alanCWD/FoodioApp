@@ -501,11 +501,11 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       },
-      // Add Jam Café Victoria with proper post image
+      // Add Jam Café Victoria with French toast image
       {
         id: `business-extra-6`,
         userId: "46036792",
-        imageUrl: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=400&fit=crop', // Coffee/breakfast for Jam Café
+        imageUrl: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=400&h=400&fit=crop', // French toast with berries and syrup
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -513,7 +513,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Jam",
           lastName: "Café Victoria",
-          profileImageUrl: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=400&fit=crop',
+          profileImageUrl: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
