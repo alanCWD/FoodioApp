@@ -202,17 +202,21 @@ export default function CreateVideoReview() {
   });
 
   const handleVocalVideoRecord = () => {
-    setIsRecording(true);
-    // VocalVideo integration - opens mobile recording interface
-    const vocalVideoUrl = `https://app.vocalvideo.com/record?callback=${encodeURIComponent(window.location.origin)}/video-reviews/callback`;
+    // Get selected business and dish information
+    const businessId = form.getValues('businessProfileId');
+    const dishName = form.getValues('dishReviewed');
     
-    // For mobile apps, this would open the VocalVideo SDK
-    // For web, redirect to VocalVideo recording interface
-    if (window.innerWidth <= 768) {
-      window.location.href = vocalVideoUrl;
-    } else {
-      window.open(vocalVideoUrl, '_blank', 'width=400,height=600');
+    if (!businessId || !dishName) {
+      toast({
+        title: "Missing Information",
+        description: "Please select a restaurant and dish before recording.",
+        variant: "destructive",
+      });
+      return;
     }
+
+    // Create real VocalVideo session for recording
+    createSessionMutation.mutate({ businessId, dishName });
   };
 
   const handleVocalVideoCallback = (videoData: { url: string; thumbnail: string; duration: number }) => {
@@ -249,7 +253,7 @@ export default function CreateVideoReview() {
       return;
     }
 
-    createMutation.mutate({
+    completeVideoReviewMutation.mutate({
       ...data,
       tags: selectedTags,
       videoUrl,
@@ -549,9 +553,9 @@ export default function CreateVideoReview() {
                   <Button 
                     type="submit" 
                     className="flex-1 bg-foodio-orange hover:bg-foodio-orange-dark"
-                    disabled={createMutation.isPending || !videoUrl}
+                    disabled={completeVideoReviewMutation.isPending || !videoUrl}
                   >
-                    {createMutation.isPending ? "Creating..." : "Create Review"}
+                    {completeVideoReviewMutation.isPending ? "Creating..." : "Create Review"}
                   </Button>
                 </div>
               </form>
