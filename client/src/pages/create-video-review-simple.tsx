@@ -82,12 +82,10 @@ export default function CreateVideoReviewSimple() {
   // Create VocalVideo session
   const createSessionMutation = useMutation({
     mutationFn: async ({ businessId, dishName }: { businessId: string; dishName: string }) => {
-      return apiRequest(`/api/video-reviews/create-session`, {
-        method: "POST",
-        body: { businessId, dishName },
-      });
+      return apiRequest("POST", `/api/video-reviews/create-session`, { businessId, dishName });
     },
-    onSuccess: (data) => {
+    onSuccess: async (res) => {
+      const data = await res.json();
       setSessionId(data.sessionId);
       setIsRecording(true);
       // Open mobile recording URL
@@ -114,10 +112,7 @@ export default function CreateVideoReviewSimple() {
   // Create video review
   const completeVideoReviewMutation = useMutation({
     mutationFn: async (data: CreateVideoReviewForm) => {
-      return apiRequest(`/api/video-reviews`, {
-        method: "POST",
-        body: data,
-      });
+      return apiRequest("POST", `/api/video-reviews`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/video-reviews"] });
@@ -144,7 +139,8 @@ export default function CreateVideoReviewSimple() {
     const checkStatus = async () => {
       try {
         attempts++;
-        const response = await apiRequest(`/api/video-reviews/session-status/${sessionId}`);
+        const res = await apiRequest("GET", `/api/video-reviews/session-status/${sessionId}`);
+        const response = await res.json();
         
         if (response.status === 'completed' && response.videoUrl) {
           setVideoUrl(response.videoUrl);
