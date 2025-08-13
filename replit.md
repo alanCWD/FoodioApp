@@ -20,6 +20,9 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Form Validation**: Reduced to essential fields only - restaurant, title, rating, hashtags
 - ✓ **Manual Completion Workflow**: Users record on VocalVideo and return to submit review
 - ✓ **API Error Resolution**: Fixed fetch parameter ordering and JSON response parsing issues
+- ✓ **Create Post Page Conversion**: Converted from modal to dedicated page with mobile-first design
+- ✓ **Streamlined Post Creation**: Removed location field (restaurant provides this) and cuisine type (available in Google Business Profile data)
+- ✓ **Enhanced Hashtag System**: Added popular hashtag suggestions with tap-to-add functionality for better content discovery
 
 ### January 11, 2025
 - ✓ Renamed "Instagram Clone" to "Foodio" in admin panel navigation

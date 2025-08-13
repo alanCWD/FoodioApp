@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Camera, MapPin, X } from "lucide-react";
+import { ArrowLeft, Camera, X } from "lucide-react";
 import type { UploadResult } from "@uppy/core";
 import type { BusinessProfile } from "@shared/schema";
 
@@ -23,9 +23,7 @@ export default function CreatePost() {
   
   const [imageUrl, setImageUrl] = useState("");
   const [caption, setCaption] = useState("");
-  const [location, setLocationField] = useState("");
   const [selectedRestaurant, setSelectedRestaurant] = useState("");
-  const [cuisine, setCuisine] = useState("");
   const [hashtags, setHashtags] = useState("");
 
   // Redirect if not authenticated
@@ -63,8 +61,8 @@ export default function CreatePost() {
       await apiRequest("POST", "/api/posts", {
         imageUrl,
         caption: caption || null,
-        location: location || null,
-        cuisine: cuisine || null,
+        location: selectedRestaurant ? `Restaurant: ${selectedRestaurant}` : null,
+        cuisine: null,
         hashtags: hashtagsArray.length > 0 ? hashtagsArray : null,
       });
     },
@@ -117,9 +115,13 @@ export default function CreatePost() {
     createPostMutation.mutate();
   };
 
-  const cuisineOptions = [
-    "Italian", "Asian", "Mexican", "French", "Japanese", "Korean", 
-    "Indian", "Mediterranean", "American", "Thai", "Chinese", "Other"
+  const popularHashtags = [
+    "#foodie", "#delicious", "#restaurant", "#VictoriaBC", "#localfood",
+    "#foodporn", "#yummy", "#tasty", "#fresh", "#homemade", "#seasonal",
+    "#organic", "#brunch", "#dinner", "#lunch", "#breakfast", "#dessert",
+    "#cocktails", "#wine", "#coffee", "#instafood", "#foodstagram",
+    "#victoriafoods", "#islandeats", "#pacificnorthwest", "#farmtotable",
+    "#sustainable", "#glutenfree", "#vegan", "#vegetarian"
   ];
 
   if (authLoading || !isAuthenticated) {
@@ -201,22 +203,6 @@ export default function CreatePost() {
             />
           </div>
 
-          {/* Location */}
-          <div>
-            <Label htmlFor="location" className="text-base font-medium">Location</Label>
-            <div className="relative mt-2">
-              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                id="location"
-                type="text"
-                placeholder="Add location (Victoria, BC)..."
-                value={location}
-                onChange={(e) => setLocationField(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-
           {/* Restaurant */}
           <div>
             <Label htmlFor="restaurant" className="text-base font-medium">Restaurant</Label>
@@ -226,35 +212,18 @@ export default function CreatePost() {
               </SelectTrigger>
               <SelectContent>
                 {businessProfiles?.map((restaurant) => (
-                  <SelectItem key={restaurant.id} value={restaurant.id}>
-                    {restaurant.name}
+                  <SelectItem key={restaurant.id} value={restaurant.businessName}>
+                    {restaurant.businessName}
                   </SelectItem>
                 )) ?? (
                   <>
-                    <SelectItem value="fishermans-wharf">Fisherman's Wharf Seafood Cafe</SelectItem>
-                    <SelectItem value="beacon-hill">Beacon Hill Bistro</SelectItem>
-                    <SelectItem value="green-cuisine">Green Cuisine</SelectItem>
-                    <SelectItem value="blue-fox-cafe">Blue Fox Cafe</SelectItem>
-                    <SelectItem value="red-fish-blue-fish">Red Fish Blue Fish</SelectItem>
+                    <SelectItem value="Fisherman's Wharf Seafood Cafe">Fisherman's Wharf Seafood Cafe</SelectItem>
+                    <SelectItem value="Beacon Hill Bistro">Beacon Hill Bistro</SelectItem>
+                    <SelectItem value="Green Cuisine">Green Cuisine</SelectItem>
+                    <SelectItem value="Blue Fox Cafe">Blue Fox Cafe</SelectItem>
+                    <SelectItem value="Red Fish Blue Fish">Red Fish Blue Fish</SelectItem>
                   </>
                 )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Cuisine */}
-          <div>
-            <Label htmlFor="cuisine" className="text-base font-medium">Cuisine Type</Label>
-            <Select value={cuisine} onValueChange={setCuisine}>
-              <SelectTrigger className="mt-2">
-                <SelectValue placeholder="Select cuisine type..." />
-              </SelectTrigger>
-              <SelectContent>
-                {cuisineOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
               </SelectContent>
             </Select>
           </div>
@@ -265,14 +234,30 @@ export default function CreatePost() {
             <Input
               id="hashtags"
               type="text"
-              placeholder="#foodie #delicious #restaurant"
+              placeholder="#foodie #delicious #VictoriaBC #localfood"
               value={hashtags}
               onChange={(e) => setHashtags(e.target.value)}
               className="mt-2"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              Separate hashtags with # (e.g., #foodie #delicious)
-            </p>
+            <div className="mt-2">
+              <p className="text-xs text-gray-500 mb-2">Popular hashtags (tap to add):</p>
+              <div className="flex flex-wrap gap-1">
+                {popularHashtags.slice(0, 12).map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => {
+                      if (!hashtags.includes(tag)) {
+                        setHashtags(prev => prev ? `${prev} ${tag}` : tag);
+                      }
+                    }}
+                    className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600 transition-colors"
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </form>
       </div>
