@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import path from "path";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { seedAdminData } from "./seedData";
 import { vendastaApi } from "./vendastaApi";
 import {
   ObjectStorageService,
@@ -19,6 +18,8 @@ import {
 } from "@shared/schema";
 import { seedSampleData } from "./seedData";
 import { youtubeService } from "./youtubeService";
+import { vocalVideoService } from "./vocalVideoService";
+import { testVocalVideoIntegration } from "./testVocalVideoIntegration";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -27,7 +28,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.user as any)?.claims?.sub;
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {
@@ -38,7 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Object storage routes
   app.get("/objects/:objectPath(*)", isAuthenticated, async (req, res) => {
-    const userId = req.user?.claims?.sub;
+    const userId = (req.user as any)?.claims?.sub;
     const objectStorageService = new ObjectStorageService();
     try {
       const objectFile = await objectStorageService.getObjectEntityFile(
@@ -446,6 +447,182 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error seeding database:", error);
       res.status(500).json({ message: "Failed to seed database" });
+    }
+  });
+
+  // Real VocalVideo integration endpoints
+  app.post("/api/video-reviews/create-session", isAuthenticated, async (req, res) => {
+    try {
+      const { businessId, dishName } = req.body;
+      const userId = req.user?.claims?.sub;
+
+      if (!businessId || !dishName) {
+        return res.status(400).json({ error: "businessId and dishName are required" });
+      }
+
+      const business = await storage.getBusinessProfile(businessId);
+      if (!business) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+
+      const sessionResult = await vocalVideoService.createRestaurantReviewSession(
+        business.businessName,
+        dishName,
+        userId
+      );
+
+      if (!sessionResult.success) {
+        return res.status(500).json({ 
+          error: "Failed to create recording session",
+          message: sessionResult.message 
+        });
+      }
+
+      res.json({
+        success: true,
+        sessionId: sessionResult.sessionId,
+        recordingUrl: sessionResult.recordingUrl,
+        restaurant: {
+          id: business.id,
+          name: business.businessName,
+          address: business.address
+        }
+      });
+    } catch (error) {
+      console.error("Error creating VocalVideo session:", error);
+      res.status(500).json({ error: "Failed to create recording session" });
+    }
+  });
+
+  app.get("/api/video-reviews/session/:sessionId", isAuthenticated, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const sessionResult = await vocalVideoService.getSession(sessionId);
+
+      if (!sessionResult.success) {
+        return res.status(404).json({ 
+          error: "Session not found",
+          message: sessionResult.message 
+        });
+      }
+
+      res.json({
+        success: true,
+        session: sessionResult.session
+      });
+    } catch (error) {
+      console.error("Error getting VocalVideo session:", error);
+      res.status(500).json({ error: "Failed to get session" });
+    }
+  });
+
+  app.post("/api/video-reviews/complete", isAuthenticated, async (req, res) => {
+    try {
+      const {
+        sessionId,
+        businessId,
+        title,
+        description,
+        rating,
+        dishReviewed
+      } = req.body;
+      const userId = req.user?.claims?.sub;
+
+      if (!sessionId || !businessId || !title || !rating || !dishReviewed) {
+        return res.status(400).json({ 
+          error: "sessionId, businessId, title, rating, and dishReviewed are required" 
+        });
+      }
+
+      // Get the completed video from VocalVideo
+      const sessionResult = await vocalVideoService.getSession(sessionId);
+      if (!sessionResult.success || sessionResult.session.status !== 'completed') {
+        return res.status(400).json({ 
+          error: "Video recording not completed yet" 
+        });
+      }
+
+      const business = await storage.getBusinessProfile(businessId);
+      if (!business) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+
+      // Upload to YouTube
+      const youtubeResult = await youtubeService.uploadVideoReview({
+        title: title,
+        description: description,
+        videoUrl: sessionResult.session.videoUrl!,
+        thumbnailUrl: sessionResult.session.thumbnailUrl,
+        tags: [business.businessName, dishReviewed, business.cuisine, "Victoria BC", "Food Review"],
+        restaurantName: business.businessName,
+        channelId: 'foodio-victoria'
+      });
+
+      if (!youtubeResult.success) {
+        console.error("YouTube upload failed:", youtubeResult.error);
+      }
+
+      // Save video review to database
+      const videoReview = await storage.createVideoReview({
+        userId: userId,
+        businessId: businessId,
+        title: title,
+        description: description || "",
+        rating: rating,
+        dishReviewed: dishReviewed,
+        videoUrl: sessionResult.session.videoUrl!,
+        thumbnailUrl: sessionResult.session.thumbnailUrl || "",
+        duration: sessionResult.session.duration || 0,
+        youtubeVideoId: youtubeResult.videoId,
+        youtubeEmbedCode: youtubeResult.embedCode,
+        vocalVideoSessionId: sessionId
+      });
+
+      // Clean up VocalVideo session (optional)
+      await vocalVideoService.deleteSession(sessionId);
+
+      res.json({
+        success: true,
+        videoReview: videoReview,
+        youtubeResult: youtubeResult,
+        message: "Video review created successfully"
+      });
+    } catch (error) {
+      console.error("Error completing video review:", error);
+      res.status(500).json({ error: "Failed to complete video review" });
+    }
+  });
+
+  // Test VocalVideo integration endpoint
+  app.post("/api/test-vocalvideo", async (req, res) => {
+    try {
+      const result = await testVocalVideoIntegration();
+      
+      if (result) {
+        res.json({
+          success: true,
+          message: "VocalVideo integration test successful!",
+          data: {
+            sessionId: result.sessionId,
+            recordingUrl: result.recordingUrl,
+            instructions: "Open the recording URL on your mobile device to test video recording",
+            status: "Ready for real video recording"
+          }
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: "VocalVideo integration test failed",
+          error: "Check server logs for details"
+        });
+      }
+    } catch (error) {
+      console.error("VocalVideo test endpoint error:", error);
+      res.status(500).json({
+        success: false,
+        message: "VocalVideo test failed",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

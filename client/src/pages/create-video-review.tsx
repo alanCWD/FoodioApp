@@ -52,14 +52,98 @@ export default function CreateVideoReview() {
   const [thumbnailUrl, setThumbnailUrl] = useState<string>("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isRecording, setIsRecording] = useState<boolean>(false);
+  const [sessionId, setSessionId] = useState<string>("");
+  const [recordingStep, setRecordingStep] = useState<'setup' | 'recording' | 'completed'>('setup');
+
+  // VocalVideo session creation mutation
+  const createSessionMutation = useMutation({
+    mutationFn: async (data: { businessId: string; dishName: string }) => {
+      const response = await fetch("/api/video-reviews/create-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error("Failed to create session");
+      return await response.json();
+    },
+    onSuccess: (result) => {
+      setSessionId(result.sessionId);
+      setRecordingStep('recording');
+      // Open VocalVideo in new window/tab for mobile recording
+      window.open(result.recordingUrl, '_blank');
+      // Start polling for completion
+      pollSessionStatus(result.sessionId);
+    },
+    onError: (error) => {
+      toast({
+        title: "Recording Failed",
+        description: "Failed to start video recording session",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Poll session status to detect completion
+  const pollSessionStatus = async (sessionId: string) => {
+    const maxAttempts = 60; // 5 minutes max
+    let attempts = 0;
+
+    const poll = async () => {
+      try {
+        const response = await fetch(`/api/video-reviews/session/${sessionId}`);
+        if (!response.ok) throw new Error("Failed to get session");
+        const result = await response.json();
+        
+        if (result.session.status === 'completed') {
+          setVideoUrl(result.session.videoUrl);
+          setThumbnailUrl(result.session.thumbnailUrl);
+          setRecordingStep('completed');
+          toast({
+            title: "Recording Complete!",
+            description: "Your video has been recorded successfully",
+          });
+          return;
+        }
+        
+        if (result.session.status === 'failed') {
+          toast({
+            title: "Recording Failed",
+            description: "Video recording failed. Please try again.",
+            variant: "destructive",
+          });
+          setRecordingStep('setup');
+          return;
+        }
+
+        // Continue polling if still recording
+        attempts++;
+        if (attempts < maxAttempts) {
+          setTimeout(poll, 5000); // Poll every 5 seconds
+        } else {
+          toast({
+            title: "Recording Timeout",
+            description: "Recording is taking longer than expected. Please check your session.",
+            variant: "destructive",
+          });
+          setRecordingStep('setup');
+        }
+      } catch (error) {
+        console.error('Error polling session status:', error);
+        setRecordingStep('setup');
+      }
+    };
+
+    poll();
+  };
 
   // Check for VocalVideo callback data on component mount
   useEffect(() => {
-    const storedVideoData = sessionStorage.getItem('vocalVideoData');
-    if (storedVideoData) {
-      const videoData = JSON.parse(storedVideoData);
-      handleVocalVideoCallback(videoData);
-      sessionStorage.removeItem('vocalVideoData');
+    const urlParams = new URLSearchParams(window.location.search);
+    const callbackSessionId = urlParams.get('sessionId');
+    
+    if (callbackSessionId) {
+      setSessionId(callbackSessionId);
+      pollSessionStatus(callbackSessionId);
     }
   }, []);
 
@@ -86,17 +170,23 @@ export default function CreateVideoReview() {
     },
   });
 
-  const createMutation = useMutation({
-    mutationFn: async (data: CreateVideoReviewForm) => {
-      return apiRequest("/api/video-reviews", {
+  const completeVideoReviewMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch("/api/video-reviews/complete", {
         method: "POST",
-        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...data,
+          sessionId: sessionId
+        }),
       });
+      if (!response.ok) throw new Error("Failed to complete video review");
+      return await response.json();
     },
     onSuccess: () => {
       toast({
         title: "Success!",
-        description: "Your video review has been created successfully.",
+        description: "Video review created and uploaded to YouTube!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/video-reviews"] });
       navigate("/video-reviews");
