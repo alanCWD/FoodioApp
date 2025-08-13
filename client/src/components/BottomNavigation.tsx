@@ -3,7 +3,6 @@ import { Home, Search, PlusSquare, Video } from "lucide-react";
 import { FoodiesIcon } from "./FoodiesIcon";
 import { FilledHome } from "./icons/FilledHome";
 import { FilledSearch } from "./icons/FilledSearch";
-import { FilledVideo } from "./icons/FilledVideo";
 import { FilledFoodies } from "./icons/FilledFoodies";
 
 interface BottomNavigationProps {
@@ -36,7 +35,7 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
     },
     {
       icon: Video,
-      activeIcon: FilledVideo,
+      activeIcon: Video,
       path: "/video-reviews",
       label: "Videos",
     },
@@ -78,7 +77,7 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
               }`}
             >
               <IconComponent 
-                className="h-6 w-6" 
+                className={`h-6 w-6 ${item.label === "Videos" && isActive ? "stroke-2" : ""}`} 
               />
             </button>
           );
