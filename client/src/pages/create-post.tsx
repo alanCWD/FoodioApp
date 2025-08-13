@@ -23,6 +23,7 @@ export default function CreatePost() {
   
   const [imageUrl, setImageUrl] = useState("");
   const [reviewTitle, setReviewTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [selectedRestaurant, setSelectedRestaurant] = useState("");
   const [hashtags, setHashtags] = useState("");
 
@@ -60,7 +61,7 @@ export default function CreatePost() {
 
       await apiRequest("POST", "/api/posts", {
         imageUrl,
-        caption: reviewTitle || null,
+        caption: description || reviewTitle || null,
         location: selectedRestaurant ? `Restaurant: ${selectedRestaurant}` : null,
         cuisine: null,
         hashtags: hashtagsArray.length > 0 ? hashtagsArray : null,
@@ -203,6 +204,22 @@ export default function CreatePost() {
             />
             <p className="text-xs text-gray-500 mt-1">
               This will be the main title for your review
+            </p>
+          </div>
+
+          {/* Description */}
+          <div>
+            <Label htmlFor="description" className="text-base font-medium">Description</Label>
+            <Textarea
+              id="description"
+              placeholder="Describe your experience, the food, atmosphere, or what makes this place special..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="mt-2 min-h-[100px] resize-none"
+              rows={4}
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              This will be used for the YouTube video description
             </p>
           </div>
 
