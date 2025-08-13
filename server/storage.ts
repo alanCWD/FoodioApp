@@ -501,6 +501,32 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       },
+      // Add Jam Café Victoria
+      {
+        id: `business-extra-6`,
+        userId: "46036792",
+        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg', // Cafe brunch theme
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: "46036792",
+          email: "alanb613@gmail.com",
+          firstName: "Jam",
+          lastName: "Café Victoria",
+          profileImageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+          bio: null,
+          location: null,
+          latitude: null,
+          longitude: null,
+          userType: "foodie" as const,
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      },
     ];
 
     // Combine user stories and business stories
