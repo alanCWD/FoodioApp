@@ -494,6 +494,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get VocalVideo session details
   app.get("/api/video-reviews/session/:sessionId", isAuthenticated, async (req, res) => {
     try {
       const { sessionId } = req.params;
@@ -513,6 +514,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error getting VocalVideo session:", error);
       res.status(500).json({ error: "Failed to get session" });
+    }
+  });
+
+  // Check VocalVideo session status (used by frontend polling)
+  app.get("/api/video-reviews/session-status/:sessionId", isAuthenticated, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const sessionResult = await vocalVideoService.getSession(sessionId);
+
+      if (!sessionResult.success) {
+        return res.status(404).json({ 
+          error: "Session not found",
+          message: sessionResult.message 
+        });
+      }
+
+      res.json({
+        status: sessionResult.session.status,
+        videoUrl: sessionResult.session.videoUrl,
+        thumbnailUrl: sessionResult.session.thumbnailUrl,
+        duration: sessionResult.session.duration,
+      });
+    } catch (error) {
+      console.error("Error checking session status:", error);
+      res.status(500).json({ error: "Failed to check session status" });
     }
   });
 
