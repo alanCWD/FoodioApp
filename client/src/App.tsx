@@ -15,7 +15,7 @@ import BusinessDirectory from "@/pages/business-directory";
 import BusinessProfile from "@/pages/business-profile";
 import CreateBusinessProfile from "@/pages/create-business-profile";
 import VideoReviews from "@/pages/video-reviews";
-import CreateVideoReview from "@/pages/create-video-review";
+import CreateVideoReview from "@/pages/create-video-review-simple";
 import VideoCallback from "@/pages/video-callback";
 import YouTubeEmbedGenerator from "@/pages/youtube-embed-generator";
 import Foodies from "@/pages/foodies";

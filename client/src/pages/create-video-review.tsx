@@ -202,12 +202,12 @@ export default function CreateVideoReview() {
   });
 
   const handleVocalVideoRecord = () => {
-    // Get selected business and dish information
+    // Get selected business information
     const formValues = form.getValues();
     const businessId = formValues.businessProfileId;
-    const dishName = formValues.dishReviewed;
+    const title = formValues.title;
     
-    console.log("Form values:", { businessId, dishName, formValues });
+    console.log("Form values:", { businessId, title, formValues });
     
     if (!businessId) {
       toast({
@@ -218,17 +218,17 @@ export default function CreateVideoReview() {
       return;
     }
     
-    if (!dishName || dishName.trim() === '') {
+    if (!title || title.trim() === '') {
       toast({
-        title: "Enter Dish Name",
-        description: "Please enter the name of the dish you're reviewing before recording.",
+        title: "Enter Review Title",
+        description: "Please enter a title for your review before recording.",
         variant: "destructive",
       });
       return;
     }
 
     // Create real VocalVideo session for recording
-    createSessionMutation.mutate({ businessId, dishName: dishName.trim() });
+    createSessionMutation.mutate({ businessId, dishName: title.trim() });
   };
 
   const handleVocalVideoCallback = (videoData: { url: string; thumbnail: string; duration: number }) => {

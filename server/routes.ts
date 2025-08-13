@@ -460,7 +460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "businessId and dishName are required" });
       }
 
-      const business = await storage.getBusinessProfile(businessId);
+      const business = await storage.getBusinessProfileById(businessId);
       if (!business) {
         return res.status(404).json({ error: "Business not found" });
       }
