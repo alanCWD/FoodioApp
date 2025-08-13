@@ -4,6 +4,7 @@ import { FoodiesIcon } from "./FoodiesIcon";
 import { FilledHome } from "./icons/FilledHome";
 import { FilledSearch } from "./icons/FilledSearch";
 import { FilledVideo } from "./icons/FilledVideo";
+import { FilledFoodies } from "./icons/FilledFoodies";
 
 interface BottomNavigationProps {
   currentUserId?: string;
@@ -41,7 +42,7 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
     },
     {
       icon: FoodiesIcon as any,
-      activeIcon: FoodiesIcon as any,
+      activeIcon: FilledFoodies as any,
       path: "/foodies",
       label: "Foodies",
     },
@@ -76,15 +77,9 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
                   : "text-gray-400 hover:text-gray-600"
               }`}
             >
-              {item.label === "Foodies" ? (
-                <FoodiesIcon 
-                  className={`h-6 w-6 ${isActive ? "stroke-2" : "stroke-1"}`} 
-                />
-              ) : (
-                <IconComponent 
-                  className="h-6 w-6" 
-                />
-              )}
+              <IconComponent 
+                className="h-6 w-6" 
+              />
             </button>
           );
         })}
