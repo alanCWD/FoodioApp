@@ -102,16 +102,7 @@ export default function Home() {
             </div>
           )}
           
-          {/* Your Story - Add Story Circle */}
-          <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
-            <StoryCircle
-              user={user || null}
-              isYourStory={true}
-              onClick={() => setShowCreateModal(true)}
-            />
-          </div>
-
-          {/* Other Stories */}
+          {/* Business Stories */}
           {storiesLoading ? (
             <>
               {[...Array(5)].map((_, i) => (
@@ -136,6 +127,15 @@ export default function Home() {
               </div>
             ))
           )}
+
+          {/* Your Story - Add Story Circle (at the end) */}
+          <div className="flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
+            <StoryCircle
+              user={user || null}
+              isYourStory={true}
+              onClick={() => setShowCreateModal(true)}
+            />
+          </div>
         </div>
       </section>
 

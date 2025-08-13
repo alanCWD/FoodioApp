@@ -329,8 +329,22 @@ export class DatabaseStorage implements IStorage {
 
     // Convert business profiles to story format for carousel display
     const businessStories: StoryWithUser[] = businessProfilesData.map(({ profile, user }) => {
-      // Use the Victoria food scene image for all business stories
-      const imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg';
+      // Assign specific images for each restaurant
+      let imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Default fallback
+      
+      switch (profile.businessName) {
+        case "Fisherman's Wharf Seafood Cafe":
+          imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Seafood scene
+          break;
+        case "Beacon Hill Bistro":
+          imageUrl = '/attached_assets/foodiohome_1755059061196.jpg'; // Farm-to-table brunch scene
+          break;
+        case "Green Cuisine":
+          imageUrl = '/attached_assets/Foodio QR_1754952556280.png'; // Plant-based/eco-friendly
+          break;
+        default:
+          imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg';
+      }
 
       return {
         id: `business-${profile.id}`,
@@ -342,7 +356,7 @@ export class DatabaseStorage implements IStorage {
           ...user,
           firstName: profile.businessName.split(' ')[0], // First word of business name
           lastName: profile.businessName.split(' ').slice(1).join(' '), // Rest of business name
-          profileImageUrl: imageUrl, // Use the same image for profile display
+          profileImageUrl: imageUrl, // Use the specific image for profile display
         },
       };
     });
