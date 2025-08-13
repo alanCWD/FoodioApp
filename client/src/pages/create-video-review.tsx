@@ -203,20 +203,32 @@ export default function CreateVideoReview() {
 
   const handleVocalVideoRecord = () => {
     // Get selected business and dish information
-    const businessId = form.getValues('businessProfileId');
-    const dishName = form.getValues('dishReviewed');
+    const formValues = form.getValues();
+    const businessId = formValues.businessProfileId;
+    const dishName = formValues.dishReviewed;
     
-    if (!businessId || !dishName) {
+    console.log("Form values:", { businessId, dishName, formValues });
+    
+    if (!businessId) {
       toast({
-        title: "Missing Information",
-        description: "Please select a restaurant and dish before recording.",
+        title: "Select Restaurant",
+        description: "Please select a restaurant before recording your video.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!dishName || dishName.trim() === '') {
+      toast({
+        title: "Enter Dish Name",
+        description: "Please enter the name of the dish you're reviewing before recording.",
         variant: "destructive",
       });
       return;
     }
 
     // Create real VocalVideo session for recording
-    createSessionMutation.mutate({ businessId, dishName });
+    createSessionMutation.mutate({ businessId, dishName: dishName.trim() });
   };
 
   const handleVocalVideoCallback = (videoData: { url: string; thumbnail: string; duration: number }) => {
@@ -277,55 +289,11 @@ export default function CreateVideoReview() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                {/* Video Recording */}
-                <div className="space-y-3">
-                  <Label className="text-base font-semibold">Video Recording</Label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                    <Video className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                    
-                    {!videoUrl ? (
-                      <div className="space-y-4">
-                        <Button
-                          type="button"
-                          onClick={handleVocalVideoRecord}
-                          disabled={isRecording}
-                          className="bg-red-500 hover:bg-red-600 text-white"
-                        >
-                          <Mic className="h-4 w-4 mr-2" />
-                          {isRecording ? "Recording..." : "Record Video Review"}
-                        </Button>
-                        <p className="text-xs text-gray-500">
-                          Tap to start recording your video review using our mobile-optimized recording interface
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        <div className="relative">
-                          <img
-                            src={thumbnailUrl}
-                            alt="Video thumbnail"
-                            className="w-full max-w-sm mx-auto rounded-lg"
-                          />
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <Video className="h-8 w-8 text-white opacity-80" />
-                          </div>
-                        </div>
-                        <p className="text-sm text-green-600">✅ Video recorded successfully</p>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => {
-                            setVideoUrl("");
-                            setThumbnailUrl("");
-                            form.setValue('videoUrl', "");
-                            form.setValue('thumbnailUrl', "");
-                          }}
-                        >
-                          Record New Video
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-medium text-blue-900 mb-2">Ready to Record Your Video Review?</h3>
+                  <p className="text-sm text-blue-800">
+                    First, select a restaurant and dish below, then click "Record Video Review" to start recording on your mobile device.
+                  </p>
                 </div>
 
                 {/* Basic Info */}
@@ -406,7 +374,7 @@ export default function CreateVideoReview() {
                   name="businessProfileId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Restaurant (Optional)</FormLabel>
+                      <FormLabel>Restaurant *</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -422,7 +390,7 @@ export default function CreateVideoReview() {
                         </SelectContent>
                       </Select>
                       <FormDescription>
-                        Link your review to a specific restaurant
+                        Select the restaurant you're reviewing (required for video recording)
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -482,17 +450,68 @@ export default function CreateVideoReview() {
                   />
                 </div>
 
+                {/* Video Recording Section */}
+                <div className="space-y-3">
+                  <Label className="text-base font-semibold">Video Recording</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Video className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                    
+                    {!videoUrl ? (
+                      <div className="space-y-4">
+                        <Button
+                          type="button"
+                          onClick={handleVocalVideoRecord}
+                          disabled={isRecording}
+                          className="bg-red-500 hover:bg-red-600 text-white"
+                        >
+                          <Mic className="h-4 w-4 mr-2" />
+                          {isRecording ? "Recording..." : "Record Video Review"}
+                        </Button>
+                        <p className="text-xs text-gray-500">
+                          Select restaurant and dish above, then tap to start recording
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="relative">
+                          <img
+                            src={thumbnailUrl}
+                            alt="Video thumbnail"
+                            className="w-full max-w-sm mx-auto rounded-lg"
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Video className="h-8 w-8 text-white opacity-80" />
+                          </div>
+                        </div>
+                        <p className="text-sm text-green-600">✅ Video recorded successfully</p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setVideoUrl("");
+                            setThumbnailUrl("");
+                            form.setValue('videoUrl', "");
+                            form.setValue('thumbnailUrl', "");
+                          }}
+                        >
+                          Record New Video
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <FormField
                   control={form.control}
                   name="dishReviewed"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Dish Reviewed (Optional)</FormLabel>
+                      <FormLabel>Dish Reviewed *</FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., Margherita Pizza, Beef Tacos" {...field} />
                       </FormControl>
                       <FormDescription>
-                        What specific dish did you try?
+                        What specific dish are you reviewing? (required for video recording)
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
