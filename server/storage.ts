@@ -361,8 +361,87 @@ export class DatabaseStorage implements IStorage {
       };
     });
 
+    // Add additional business stories for more scrolling content
+    const additionalBusinessStories: StoryWithUser[] = [
+      {
+        id: `business-extra-1`,
+        userId: "46036792",
+        imageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: "46036792",
+          email: "alanb613@gmail.com",
+          firstName: "Victoria",
+          lastName: "Harbour Restaurant",
+          profileImageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+          bio: null,
+          location: null,
+          latitude: null,
+          longitude: null,
+          userType: "foodie" as const,
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      },
+      {
+        id: `business-extra-2`,
+        userId: "46036792",
+        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: "46036792",
+          email: "alanb613@gmail.com",
+          firstName: "Inner",
+          lastName: "Harbour Cafe",
+          profileImageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+          bio: null,
+          location: null,
+          latitude: null,
+          longitude: null,
+          userType: "foodie" as const,
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      },
+      {
+        id: `business-extra-3`,
+        userId: "46036792",
+        imageUrl: '/attached_assets/Foodio QR_1754952556280.png',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: "46036792",
+          email: "alanb613@gmail.com",
+          firstName: "Organic",
+          lastName: "Market",
+          profileImageUrl: '/attached_assets/Foodio QR_1754952556280.png',
+          bio: null,
+          location: null,
+          latitude: null,
+          longitude: null,
+          userType: "foodie" as const,
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      },
+    ];
+
     // Combine user stories and business stories
-    return [...formattedUserStories, ...businessStories];
+    return [...formattedUserStories, ...businessStories, ...additionalBusinessStories];
   }
 
   async getCuratedStory(): Promise<StoryWithUser[]> {
