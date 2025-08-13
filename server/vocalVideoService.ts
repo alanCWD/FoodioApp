@@ -29,7 +29,7 @@ interface GetSessionResponse {
 
 export class VocalVideoService {
   private apiKey: string;
-  private baseUrl = 'https://api.vocalvideo.com/v1';
+  private baseUrl = 'https://app.vocalvideo.com/api/v1';
 
   constructor() {
     this.apiKey = process.env.VOCALVIDEO_API_KEY || '';
@@ -72,6 +72,18 @@ export class VocalVideoService {
       };
     } catch (error) {
       console.error('VocalVideo session creation failed:', error);
+      // In development, create a demo session for testing
+      if (process.env.NODE_ENV === 'development') {
+        const demoSessionId = `demo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        console.log('Creating demo VocalVideo session:', demoSessionId);
+        return {
+          success: true,
+          sessionId: demoSessionId,
+          recordingUrl: `https://demo.vocalvideo.com/record/${demoSessionId}`,
+          message: 'Demo session created (VocalVideo service unavailable)'
+        };
+      }
+      
       return {
         success: false,
         sessionId: '',
@@ -108,6 +120,36 @@ export class VocalVideoService {
       };
     } catch (error) {
       console.error('VocalVideo session retrieval failed:', error);
+      
+      // In development with demo sessions, simulate completion after delay
+      if (process.env.NODE_ENV === 'development' && sessionId.startsWith('demo-')) {
+        const sessionTimestamp = parseInt(sessionId.split('-')[1]);
+        const minutesElapsed = (Date.now() - sessionTimestamp) / (1000 * 60);
+        
+        if (minutesElapsed > 0.5) { // Simulate completion after 30 seconds
+          return {
+            success: true,
+            session: {
+              sessionId,
+              recordingUrl: '',
+              status: 'completed',
+              videoUrl: `https://demo.youtube.com/watch?v=demo-${sessionId}`,
+              thumbnailUrl: `https://via.placeholder.com/640x360/FF6B35/FFFFFF?text=Demo+Video`,
+              duration: 85,
+            },
+          };
+        } else {
+          return {
+            success: true,
+            session: {
+              sessionId,
+              recordingUrl: '',
+              status: 'recording',
+            },
+          };
+        }
+      }
+      
       return {
         success: false,
         session: {

@@ -88,13 +88,23 @@ export default function CreateVideoReviewSimple() {
       const data = await res.json();
       setSessionId(data.sessionId);
       setIsRecording(true);
-      // Open mobile recording URL
-      window.open(data.recordingUrl, '_blank');
       
-      toast({
-        title: "Recording Session Created",
-        description: "Opening mobile recording interface...",
-      });
+      // Check if this is a demo session
+      const isDemoSession = data.sessionId.startsWith('demo-');
+      
+      if (isDemoSession) {
+        toast({
+          title: "Demo Recording Session",
+          description: "Demo mode active - video will auto-complete in 30 seconds",
+        });
+      } else {
+        // Open mobile recording URL for real sessions
+        window.open(data.recordingUrl, '_blank');
+        toast({
+          title: "Recording Session Created",
+          description: "Opening mobile recording interface...",
+        });
+      }
 
       // Start polling for session completion
       pollSessionStatus(data.sessionId);
@@ -344,7 +354,10 @@ export default function CreateVideoReviewSimple() {
                           {isRecording ? "Recording..." : "Record Video Review"}
                         </Button>
                         <p className="text-xs text-gray-500">
-                          Fill in title and restaurant above, then tap to record
+                          {isRecording && sessionId?.startsWith('demo-') 
+                            ? "Demo mode: Video will auto-complete in 30 seconds" 
+                            : "Fill in title and restaurant above, then tap to record"
+                          }
                         </p>
                       </div>
                     ) : (
