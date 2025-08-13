@@ -332,18 +332,30 @@ export class DatabaseStorage implements IStorage {
       // Assign specific images for each restaurant
       let imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Default fallback
       
+      // Map images based on restaurant type/cuisine for better visual variety
       switch (profile.businessName) {
         case "Fisherman's Wharf Seafood Cafe":
-          imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Seafood scene
+          imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg'; // Seafood/waterfront
           break;
         case "Beacon Hill Bistro":
-          imageUrl = '/attached_assets/foodiohome_1755059061196.jpg'; // Farm-to-table brunch scene
+          imageUrl = '/attached_assets/foodiohome_1755059061196.jpg'; // Bistro/fine dining
           break;
         case "Green Cuisine":
-          imageUrl = '/attached_assets/Foodio QR_1754952556280.png'; // Plant-based/eco-friendly
+          imageUrl = '/attached_assets/Foodio QR_1754952556280.png'; // Organic/healthy
           break;
         default:
-          imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg';
+          // Assign based on business type keywords
+          if (profile.businessName.toLowerCase().includes('seafood') || 
+              profile.businessName.toLowerCase().includes('wharf') ||
+              profile.businessName.toLowerCase().includes('harbour')) {
+            imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg';
+          } else if (profile.businessName.toLowerCase().includes('bistro') || 
+                     profile.businessName.toLowerCase().includes('cafe') ||
+                     profile.businessName.toLowerCase().includes('restaurant')) {
+            imageUrl = '/attached_assets/foodiohome_1755059061196.jpg';
+          } else {
+            imageUrl = '/attached_assets/Foodio QR_1754952556280.png';
+          }
       }
 
       return {
@@ -361,12 +373,12 @@ export class DatabaseStorage implements IStorage {
       };
     });
 
-    // Add additional business stories for more scrolling content
+    // Add additional business stories with smart image mapping
     const additionalBusinessStories: StoryWithUser[] = [
       {
         id: `business-extra-1`,
         userId: "46036792",
-        imageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+        imageUrl: '/attached_assets/victoria food scene_1754969211138.jpg', // Harbour = seafood theme
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -391,7 +403,7 @@ export class DatabaseStorage implements IStorage {
       {
         id: `business-extra-2`,
         userId: "46036792",
-        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg', // Cafe = bistro theme
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -416,7 +428,7 @@ export class DatabaseStorage implements IStorage {
       {
         id: `business-extra-3`,
         userId: "46036792",
-        imageUrl: '/attached_assets/Foodio QR_1754952556280.png',
+        imageUrl: '/attached_assets/Foodio QR_1754952556280.png', // Organic = healthy theme
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -425,6 +437,57 @@ export class DatabaseStorage implements IStorage {
           firstName: "Organic",
           lastName: "Market",
           profileImageUrl: '/attached_assets/Foodio QR_1754952556280.png',
+          bio: null,
+          location: null,
+          latitude: null,
+          longitude: null,
+          userType: "foodie" as const,
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      },
+      // Add more variety with additional restaurants
+      {
+        id: `business-extra-4`,
+        userId: "46036792",
+        imageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: "46036792",
+          email: "alanb613@gmail.com",
+          firstName: "Downtown",
+          lastName: "Bistro",
+          profileImageUrl: '/attached_assets/foodiohome_1755059061196.jpg',
+          bio: null,
+          location: null,
+          latitude: null,
+          longitude: null,
+          userType: "foodie" as const,
+          instagramHandle: null,
+          instagramUrl: null,
+          instagramConnected: false,
+          favoriteCuisines: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      },
+      {
+        id: `business-extra-5`,
+        userId: "46036792",
+        imageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        createdAt: new Date(),
+        user: {
+          id: "46036792",
+          email: "alanb613@gmail.com",
+          firstName: "Seaside",
+          lastName: "Seafood",
+          profileImageUrl: '/attached_assets/victoria food scene_1754969211138.jpg',
           bio: null,
           location: null,
           latitude: null,
