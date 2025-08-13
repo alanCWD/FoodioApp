@@ -450,11 +450,11 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       },
-      // Add more variety with additional restaurants using post images
+      // Add more variety with additional restaurants using working post images
       {
         id: `business-extra-4`,
         userId: "46036792",
-        imageUrl: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop', // Food photography for downtown bistro
+        imageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=400&fit=crop', // Food photography for downtown bistro
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -462,7 +462,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Downtown",
           lastName: "Bistro",
-          profileImageUrl: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop',
+          profileImageUrl: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
@@ -479,7 +479,7 @@ export class DatabaseStorage implements IStorage {
       {
         id: `business-extra-5`,
         userId: "46036792",
-        imageUrl: 'https://images.unsplash.com/photo-1565895405229-71886693b2ab?w=400&h=400&fit=crop', // Seafood dish for seaside restaurant
+        imageUrl: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400&h=400&fit=crop', // Food dish for seaside restaurant
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         createdAt: new Date(),
         user: {
@@ -487,7 +487,7 @@ export class DatabaseStorage implements IStorage {
           email: "alanb613@gmail.com",
           firstName: "Seaside",
           lastName: "Seafood",
-          profileImageUrl: 'https://images.unsplash.com/photo-1565895405229-71886693b2ab?w=400&h=400&fit=crop',
+          profileImageUrl: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400&h=400&fit=crop',
           bio: null,
           location: null,
           latitude: null,
