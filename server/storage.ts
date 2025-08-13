@@ -300,6 +300,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getActiveStories(userId?: string): Promise<StoryWithUser[]> {
+    // Get regular user stories
     const activeStories = await db
       .select({
         story: stories,
@@ -310,10 +311,44 @@ export class DatabaseStorage implements IStorage {
       .where(gt(stories.expiresAt, new Date()))
       .orderBy(desc(stories.createdAt));
 
-    return activeStories.map(({ story, user }) => ({
+    const formattedUserStories = activeStories.map(({ story, user }) => ({
       ...story,
       user,
     }));
+
+    // Get business profiles and convert to stories for the carousel
+    const businessProfilesData = await db
+      .select({
+        profile: businessProfiles,
+        user: users,
+      })
+      .from(businessProfiles)
+      .innerJoin(users, eq(businessProfiles.userId, users.id))
+      .where(eq(businessProfiles.isActive, true))
+      .orderBy(businessProfiles.businessName);
+
+    // Convert business profiles to story format for carousel display
+    const businessStories: StoryWithUser[] = businessProfilesData.map(({ profile, user }) => {
+      // Use the Victoria food scene image for all business stories
+      const imageUrl = '/attached_assets/victoria food scene_1754969211138.jpg';
+
+      return {
+        id: `business-${profile.id}`,
+        userId: profile.userId,
+        imageUrl,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Business stories last 7 days
+        createdAt: profile.createdAt || new Date(),
+        user: {
+          ...user,
+          firstName: profile.businessName.split(' ')[0], // First word of business name
+          lastName: profile.businessName.split(' ').slice(1).join(' '), // Rest of business name
+          profileImageUrl: imageUrl, // Use the same image for profile display
+        },
+      };
+    });
+
+    // Combine user stories and business stories
+    return [...formattedUserStories, ...businessStories];
   }
 
   async getCuratedStory(): Promise<StoryWithUser[]> {
