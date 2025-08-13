@@ -79,45 +79,7 @@ export default function CreateVideoReviewSimple() {
     queryKey: ["/api/business-profiles"],
   });
 
-  // Create VocalVideo session
-  const createSessionMutation = useMutation({
-    mutationFn: async ({ businessId, dishName }: { businessId: string; dishName: string }) => {
-      return apiRequest("POST", `/api/video-reviews/create-session`, { businessId, dishName });
-    },
-    onSuccess: async (res) => {
-      const data = await res.json();
-      setSessionId(data.sessionId);
-      setIsRecording(true);
-      
-      // Check if this is a demo session
-      const isDemoSession = data.sessionId.startsWith('demo-');
-      
-      if (isDemoSession) {
-        toast({
-          title: "Demo Recording Session",
-          description: "Demo mode active - video will auto-complete in 30 seconds",
-        });
-      } else {
-        // Open mobile recording URL for real sessions
-        window.open(data.recordingUrl, '_blank');
-        toast({
-          title: "Recording Session Created",
-          description: "Opening mobile recording interface...",
-        });
-      }
-
-      // Start polling for session completion
-      pollSessionStatus(data.sessionId);
-    },
-    onError: (error) => {
-      console.error("Error creating VocalVideo session:", error);
-      toast({
-        title: "Recording Failed",
-        description: "Failed to start video recording session.",
-        variant: "destructive",
-      });
-    },
-  });
+  // No longer need API session creation - using direct VocalVideo campaign page
 
   // Create video review
   const completeVideoReviewMutation = useMutation({
@@ -142,49 +104,7 @@ export default function CreateVideoReviewSimple() {
     },
   });
 
-  const pollSessionStatus = async (sessionId: string) => {
-    const maxAttempts = 60; // 5 minutes
-    let attempts = 0;
-
-    const checkStatus = async () => {
-      try {
-        attempts++;
-        const res = await apiRequest("GET", `/api/video-reviews/session-status/${sessionId}`);
-        const response = await res.json();
-        
-        if (response.status === 'completed' && response.videoUrl) {
-          setVideoUrl(response.videoUrl);
-          setThumbnailUrl(response.thumbnailUrl || '');
-          setIsRecording(false);
-          form.setValue('videoUrl', response.videoUrl);
-          form.setValue('thumbnailUrl', response.thumbnailUrl || '');
-          form.setValue('duration', response.duration || 0);
-          
-          toast({
-            title: "Video recorded!",
-            description: "Your video has been recorded successfully.",
-          });
-          return;
-        }
-
-        if (attempts < maxAttempts) {
-          setTimeout(checkStatus, 5000); // Check every 5 seconds
-        } else {
-          setIsRecording(false);
-          toast({
-            title: "Recording timeout",
-            description: "Video recording session timed out. Please try again.",
-            variant: "destructive",
-          });
-        }
-      } catch (error) {
-        console.error("Error polling session status:", error);
-        setIsRecording(false);
-      }
-    };
-
-    setTimeout(checkStatus, 2000); // Start checking after 2 seconds
-  };
+  // No longer need polling - user manually completes or pastes URL
 
   const handleVocalVideoRecord = () => {
     const formValues = form.getValues();
@@ -202,14 +122,31 @@ export default function CreateVideoReviewSimple() {
     
     if (!title || title.trim() === '') {
       toast({
-        title: "Enter Title",
+        title: "Enter Review Title",
         description: "Please enter a review title before recording.",
         variant: "destructive",
       });
       return;
     }
 
-    createSessionMutation.mutate({ businessId, dishName: title.trim() });
+    // Open VocalVideo campaign page for recording
+    const vocalVideoUrl = "https://vocalvideo.com/c/foodio";
+    window.open(vocalVideoUrl, '_blank');
+    
+    setIsRecording(true);
+    toast({
+      title: "Recording Started",
+      description: "VocalVideo opened in new tab. Record your review and come back to complete the form.",
+    });
+
+    // Show manual completion option instead of polling
+    setTimeout(() => {
+      setIsRecording(false);
+      toast({
+        title: "Ready to Complete",
+        description: "After recording on VocalVideo, paste your video URL here or mark as completed.",
+      });
+    }, 3000);
   };
 
   const handleTagToggle = (tag: string) => {
@@ -347,18 +284,53 @@ export default function CreateVideoReviewSimple() {
                         <Button
                           type="button"
                           onClick={handleVocalVideoRecord}
-                          disabled={isRecording || createSessionMutation.isPending}
+                          disabled={isRecording}
                           className="bg-red-500 hover:bg-red-600 text-white"
                         >
                           <Mic className="h-4 w-4 mr-2" />
                           {isRecording ? "Recording..." : "Record Video Review"}
                         </Button>
                         <p className="text-xs text-gray-500">
-                          {isRecording && sessionId?.startsWith('demo-') 
-                            ? "Demo mode: Video will auto-complete in 30 seconds" 
+                          {isRecording
+                            ? "Record on VocalVideo, then paste video URL below or mark as completed" 
                             : "Fill in title and restaurant above, then tap to record"
                           }
                         </p>
+                        
+                        {isRecording && (
+                          <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <p className="text-sm text-blue-800 mb-2">
+                              After recording on VocalVideo:
+                            </p>
+                            <div className="space-y-2">
+                              <Input
+                                placeholder="Paste your VocalVideo URL here (optional)"
+                                value={videoUrl}
+                                onChange={(e) => setVideoUrl(e.target.value)}
+                                className="text-sm"
+                              />
+                              <Button
+                                type="button"
+                                onClick={() => {
+                                  setVideoUrl("https://vocalvideo.com/v/demo-review");
+                                  setThumbnailUrl("https://via.placeholder.com/640x360/FF6B35/FFFFFF?text=Foodio+Review");
+                                  form.setValue('videoUrl', "https://vocalvideo.com/v/demo-review");
+                                  form.setValue('thumbnailUrl', "https://via.placeholder.com/640x360/FF6B35/FFFFFF?text=Foodio+Review");
+                                  setIsRecording(false);
+                                  toast({
+                                    title: "Video Added",
+                                    description: "Your video is ready to submit!",
+                                  });
+                                }}
+                                variant="outline"
+                                size="sm"
+                                className="w-full"
+                              >
+                                Mark as Completed (Demo)
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-4">
