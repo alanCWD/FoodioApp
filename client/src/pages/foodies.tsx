@@ -7,6 +7,7 @@ import { ExternalLink, Heart, MessageCircle, Share, BookmarkIcon } from "lucide-
 import { useAuth } from "@/hooks/useAuth";
 import { StoryCircle } from "@/components/StoryCircle";
 import { BottomNavigation } from "@/components/BottomNavigation";
+import { CreatePostModal } from "@/components/CreatePostModal";
 
 // Foodie collaborator data
 interface FoodieCollaborator {
@@ -89,6 +90,7 @@ const SAMPLE_POSTS: InstagramPost[] = [
 
 export default function Foodies() {
   const { user } = useAuth();
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedFoodie, setSelectedFoodie] = useState<string | null>(null);
 
   const filteredPosts = selectedFoodie 
@@ -310,7 +312,16 @@ export default function Foodies() {
       {/* Bottom Navigation */}
       <BottomNavigation
         currentUserId={user?.id?.toString() || ""}
+        onCreatePost={() => setShowCreateModal(true)}
       />
+
+      {/* Create Post Modal */}
+      {showCreateModal && (
+        <CreatePostModal
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={() => setShowCreateModal(false)}
+        />
+      )}
     </div>
   );
 }

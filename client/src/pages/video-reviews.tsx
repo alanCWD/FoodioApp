@@ -10,10 +10,12 @@ import { Heart, MessageCircle, Eye, Star, Play, Clock, MapPin } from "lucide-rea
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { BottomNavigation } from "@/components/BottomNavigation";
+import { CreatePostModal } from "@/components/CreatePostModal";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function VideoReviews() {
   const [likedReviews, setLikedReviews] = useState<Set<string>>(new Set());
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -91,7 +93,10 @@ export default function VideoReviews() {
             ))}
           </div>
         </div>
-        <BottomNavigation currentUserId={user?.id} />
+        <BottomNavigation 
+          currentUserId={user?.id} 
+          onCreatePost={() => setShowCreateModal(true)}
+        />
       </div>
     );
   }
@@ -253,7 +258,18 @@ export default function VideoReviews() {
           </div>
         )}
       </div>
-      <BottomNavigation currentUserId={user?.id} />
+      <BottomNavigation 
+        currentUserId={user?.id} 
+        onCreatePost={() => setShowCreateModal(true)}
+      />
+
+      {/* Create Post Modal */}
+      {showCreateModal && (
+        <CreatePostModal
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={() => setShowCreateModal(false)}
+        />
+      )}
     </div>
   );
 }

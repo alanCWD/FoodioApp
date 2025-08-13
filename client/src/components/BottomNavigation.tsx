@@ -77,7 +77,7 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
               }`}
             >
               <IconComponent 
-                className={`h-6 w-6 ${item.label === "Videos" && isActive ? "stroke-2" : ""}`} 
+                className={`h-6 w-6 ${item.label === "Videos" && isActive ? "fill-black stroke-2" : ""}`} 
               />
             </button>
           );
