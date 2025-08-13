@@ -182,7 +182,6 @@ export default function Home() {
       {/* Bottom Navigation */}
       <BottomNavigation
         currentUserId={user?.id || ""}
-        onCreatePost={() => setShowCreateModal(true)}
       />
 
       {/* Create Post Modal */}

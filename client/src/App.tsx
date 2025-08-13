@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
+import CreatePost from "@/pages/create-post";
 import Profile from "@/pages/profile";
 import Search from "@/pages/search";
 import Admin from "@/pages/admin";
@@ -50,6 +51,7 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/create-post" component={CreatePost} />
           <Route path="/profile/:userId?" component={Profile} />
           <Route path="/search" component={Search} />
           <Route path="/admin" component={Admin} />

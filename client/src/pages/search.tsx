@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { CreatePostModal } from "@/components/CreatePostModal";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +16,6 @@ export default function Search() {
   const [activeFilter, setActiveFilter] = useState<"all" | "users" | "posts">("all");
   const [cuisineFilter, setCuisineFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
-  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -303,16 +301,7 @@ export default function Search() {
       {/* Bottom Navigation */}
       <BottomNavigation 
         currentUserId={user?.id} 
-        onCreatePost={() => setShowCreateModal(true)}
       />
-
-      {/* Create Post Modal */}
-      {showCreateModal && (
-        <CreatePostModal
-          onClose={() => setShowCreateModal(false)}
-          onSuccess={() => setShowCreateModal(false)}
-        />
-      )}
     </div>
   );
 }

@@ -7,10 +7,9 @@ import { FilledFoodies } from "./icons/FilledFoodies";
 
 interface BottomNavigationProps {
   currentUserId?: string;
-  onCreatePost?: () => void;
 }
 
-export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigationProps) {
+export function BottomNavigation({ currentUserId }: BottomNavigationProps) {
   const [location, setLocation] = useLocation();
 
   const navItems = [
@@ -29,9 +28,8 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
     {
       icon: PlusSquare,
       activeIcon: PlusSquare,
-      path: "#",
+      path: "/create-post",
       label: "Create",
-      onClick: onCreatePost,
     },
     {
       icon: Video,
@@ -48,9 +46,7 @@ export function BottomNavigation({ currentUserId, onCreatePost }: BottomNavigati
   ];
 
   const handleNavigation = (item: typeof navItems[0]) => {
-    if (item.onClick) {
-      item.onClick();
-    } else if (item.path !== "#") {
+    if (item.path !== "#") {
       setLocation(item.path);
     }
   };
