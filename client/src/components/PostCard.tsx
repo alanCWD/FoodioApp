@@ -224,7 +224,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
             <button 
               onClick={() => {
                 setShowComments(true);
-                console.log('Bubble clicked, showComments set to true');
+                console.log('Bubble clicked, showComments set to true, currentUserId:', currentUserId);
               }}
               className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse hover:shadow-lg transition-shadow cursor-pointer"
             >
@@ -411,8 +411,8 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
           {formatDistanceToNow(new Date(post.createdAt!), { addSuffix: true })}
         </p>
 
-        {/* Add Comment - Always show when clicked through bubble or when comments are expanded */}
-        {(currentUserId && (showComments || post.isReposted)) && (
+        {/* Add Comment - Always show when logged in and comments opened */}
+        {currentUserId && showComments && (
           <form onSubmit={handleComment} className="flex items-center space-x-2 mt-2 pt-3 border-t border-gray-100">
             <Input
               type="text"
