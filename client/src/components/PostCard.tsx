@@ -21,6 +21,8 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
   const [showComments, setShowComments] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [showFullCaption, setShowFullCaption] = useState(false);
+  const [showRepostDialog, setShowRepostDialog] = useState(false);
+  const [repostComment, setRepostComment] = useState("");
 
   const likeMutation = useMutation({
     mutationFn: async () => {
@@ -223,8 +225,8 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
           <div className="absolute bottom-3 left-3 z-10">
             <button 
               onClick={() => {
-                setShowComments(true);
-                console.log('Bubble clicked, showComments set to true, currentUserId:', currentUserId);
+                setShowRepostDialog(true);
+                console.log('Bubble clicked, opening repost dialog');
               }}
               className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse hover:shadow-lg transition-shadow cursor-pointer"
             >
@@ -434,6 +436,73 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
               </Button>
             )}
           </form>
+        )}
+
+        {/* Instagram-style Repost Dialog */}
+        {showRepostDialog && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowRepostDialog(false)}>
+            <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+              <h3 className="text-lg font-semibold mb-4">Add a comment</h3>
+              <div className="mb-4">
+                <Input
+                  type="text"
+                  placeholder="Add a comment or emoji..."
+                  value={repostComment}
+                  onChange={(e) => setRepostComment(e.target.value)}
+                  className="w-full"
+                  autoFocus
+                />
+              </div>
+              <div className="flex justify-end space-x-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowRepostDialog(false);
+                    setRepostComment("");
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={async () => {
+                    // Handle repost with comment
+                    try {
+                      await apiRequest("POST", `/api/posts/${post.id}/repost`, { 
+                        repostNote: repostComment.trim() || null 
+                      });
+                      
+                      // Update cache
+                      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+                        if (!oldData) return oldData;
+                        return oldData.map((p: any) => 
+                          p.id === post.id 
+                            ? { ...p, isReposted: true, repostsCount: (p.repostsCount || 0) + 1 }
+                            : p
+                        );
+                      });
+                      
+                      setShowRepostDialog(false);
+                      setRepostComment("");
+                      
+                      toast({
+                        title: "Success",
+                        description: "Post shared to your followers!",
+                      });
+                    } catch (error) {
+                      toast({
+                        title: "Error",
+                        description: "Failed to share post",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                  className="bg-purple-600 hover:bg-purple-700"
+                >
+                  Share
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </article>
