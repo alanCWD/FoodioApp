@@ -24,20 +24,32 @@ export function RepostButton({
       return await apiRequest("POST", `/api/posts/${postId}/repost`, {});
     },
     onSuccess: (data: any) => {
+      console.log('Repost success:', { postId, data });
+      
       // Update the specific post in the cache with the new repost status
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-        if (!oldData) return oldData;
-        return oldData.map((post: any) => 
-          post.id === postId 
-            ? { 
-                ...post, 
-                isReposted: data.isReposted,
-                repostsCount: data.isReposted 
-                  ? (post.repostsCount || 0) + 1 
-                  : Math.max((post.repostsCount || 0) - 1, 0)
-              }
-            : post
-        );
+        if (!oldData) {
+          console.log('No old data in cache');
+          return oldData;
+        }
+        
+        const updatedData = oldData.map((post: any) => {
+          if (post.id === postId) {
+            const updatedPost = { 
+              ...post, 
+              isReposted: data.isReposted,
+              repostsCount: data.isReposted 
+                ? (post.repostsCount || 0) + 1 
+                : Math.max((post.repostsCount || 0) - 1, 0)
+            };
+            console.log('Updated post:', { original: post, updated: updatedPost });
+            return updatedPost;
+          }
+          return post;
+        });
+        
+        console.log('Updated cache data');
+        return updatedData;
       });
       
       // Also invalidate to ensure consistency with server

@@ -219,7 +219,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
           className="w-full aspect-square object-cover"
         />
         {/* Floating bubble overlay */}
-        {post.isReposted && (
+        {(post.isReposted || post.id === 'debug-test') && (
           <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
             <div className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse">
               <div className="flex items-center space-x-2">
