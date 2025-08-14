@@ -21,7 +21,21 @@ export function RepostButton({
 
   const repostMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", `/api/posts/${postId}/repost`, {});
+      const response = await fetch(`/api/posts/${postId}/repost`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      const result = await response.json();
+      console.log('Raw API response:', result);
+      return result;
     },
     onSuccess: (data: any) => {
       console.log('Repost success:', { postId, data, dataType: typeof data, dataKeys: Object.keys(data) });
