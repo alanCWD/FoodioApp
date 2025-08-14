@@ -24,7 +24,7 @@ export function RepostButton({
       return await apiRequest("POST", `/api/posts/${postId}/repost`, {});
     },
     onSuccess: (data: any) => {
-      console.log('Repost success:', { postId, data });
+      console.log('Repost success:', { postId, data, dataType: typeof data, dataKeys: Object.keys(data) });
       
       // Update the specific post in the cache with the new repost status
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
