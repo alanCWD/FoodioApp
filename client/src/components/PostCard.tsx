@@ -220,8 +220,11 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
         />
         {/* Floating bubble overlay */}
         {post.isReposted && (
-          <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
-            <div className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse">
+          <div className="absolute bottom-3 left-3 z-10">
+            <button 
+              onClick={() => setShowComments(true)}
+              className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse hover:shadow-lg transition-shadow cursor-pointer"
+            >
               <div className="flex items-center space-x-2">
                 <div className="w-6 h-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-full flex items-center justify-center">
                   <span className="text-sm">💬</span>
@@ -233,7 +236,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
               <div className="absolute -bottom-1 -right-1 bg-purple-600 rounded-full p-1.5 shadow-lg ring-2 ring-white">
                 <Repeat2 className="h-3 w-3 text-white" />
               </div>
-            </div>
+            </button>
           </div>
         )}
       </div>
