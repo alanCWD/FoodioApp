@@ -114,16 +114,22 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
 
   const handleRepostWithComment = async () => {
     try {
-      await apiRequest("POST", `/api/posts/${post.id}/repost`, { 
+      const result = await apiRequest("POST", `/api/posts/${post.id}/repost`, { 
         repostNote: repostComment.trim() || null 
       });
       
-      // Update cache
+      // Update cache with the actual server response
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
         if (!oldData) return oldData;
         return oldData.map((p: any) => 
           p.id === post.id 
-            ? { ...p, isReposted: true, repostsCount: (p.repostsCount || 0) + 1 }
+            ? { 
+                ...p, 
+                isReposted: result.isReposted,
+                repostsCount: result.isReposted 
+                  ? (p.repostsCount || 0) + 1 
+                  : Math.max((p.repostsCount || 0) - 1, 0)
+              }
             : p
         );
       });
@@ -134,7 +140,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
       
       toast({
         title: "Success",
-        description: "Post shared to your followers!",
+        description: result.isReposted ? "Post shared to your followers!" : "Post unshared",
       });
     } catch (error) {
       toast({
