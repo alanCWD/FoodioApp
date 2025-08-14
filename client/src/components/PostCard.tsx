@@ -21,8 +21,9 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
   const [showComments, setShowComments] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [showFullCaption, setShowFullCaption] = useState(false);
-  const [showRepostDialog, setShowRepostDialog] = useState(false);
+  const [isEditingRepost, setIsEditingRepost] = useState(false);
   const [repostComment, setRepostComment] = useState("");
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const likeMutation = useMutation({
     mutationFn: async () => {
@@ -110,6 +111,39 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
       });
     },
   });
+
+  const handleRepostWithComment = async () => {
+    try {
+      await apiRequest("POST", `/api/posts/${post.id}/repost`, { 
+        repostNote: repostComment.trim() || null 
+      });
+      
+      // Update cache
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        return oldData.map((p: any) => 
+          p.id === post.id 
+            ? { ...p, isReposted: true, repostsCount: (p.repostsCount || 0) + 1 }
+            : p
+        );
+      });
+      
+      setIsEditingRepost(false);
+      setRepostComment("");
+      setShowEmojiPicker(false);
+      
+      toast({
+        title: "Success",
+        description: "Post shared to your followers!",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to share post",
+        variant: "destructive",
+      });
+    }
+  };
 
   const shareToInstagramMutation = useMutation({
     mutationFn: async () => {
@@ -223,25 +257,109 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
         {/* Floating bubble overlay */}
         {post.isReposted && (
           <div className="absolute bottom-3 left-3 z-10">
-            <button 
-              onClick={() => {
-                setShowRepostDialog(true);
-                console.log('Bubble clicked, opening repost dialog');
-              }}
-              className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse hover:shadow-lg transition-shadow cursor-pointer"
-            >
-              <div className="flex items-center space-x-2">
-                <div className="w-6 h-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-full flex items-center justify-center">
-                  <span className="text-sm">💬</span>
+            {isEditingRepost ? (
+              <div className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 min-w-48">
+                <div className="flex items-center space-x-2">
+                  <div className="w-6 h-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-full flex items-center justify-center">
+                    <span className="text-sm">💬</span>
+                  </div>
+                  <div className="flex-1 relative">
+                    <Input
+                      type="text"
+                      placeholder="Add comment or emoji..."
+                      value={repostComment}
+                      onChange={(e) => setRepostComment(e.target.value)}
+                      className="text-xs border-0 p-0 h-auto focus-visible:ring-0 bg-transparent"
+                      autoFocus
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleRepostWithComment();
+                        } else if (e.key === 'Escape') {
+                          setIsEditingRepost(false);
+                          setRepostComment("");
+                        }
+                      }}
+                      onBlur={() => {
+                        if (!repostComment.trim()) {
+                          setIsEditingRepost(false);
+                        }
+                      }}
+                    />
+                    <button
+                      onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                      className="absolute right-0 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      type="button"
+                    >
+                      😊
+                    </button>
+                  </div>
                 </div>
-                <span className="text-xs text-gray-600 font-medium whitespace-nowrap">write a comment</span>
+                
+                {/* Emoji picker */}
+                {showEmojiPicker && (
+                  <div className="absolute top-full left-0 mt-1 bg-white rounded-lg shadow-lg border p-2 grid grid-cols-8 gap-1 text-lg">
+                    {['😀', '😂', '😍', '🥰', '😋', '🤤', '👍', '❤️', '🔥', '💯', '🙌', '👏', '🤩', '😴', '🤔', '😎'].map((emoji) => (
+                      <button
+                        key={emoji}
+                        onClick={() => {
+                          setRepostComment(repostComment + emoji);
+                          setShowEmojiPicker(false);
+                        }}
+                        className="hover:bg-gray-100 p-1 rounded"
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Action buttons */}
+                {repostComment.trim() && (
+                  <div className="flex justify-end mt-2 space-x-2">
+                    <button
+                      onClick={() => {
+                        setIsEditingRepost(false);
+                        setRepostComment("");
+                      }}
+                      className="text-xs text-gray-500 hover:text-gray-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleRepostWithComment}
+                      className="text-xs text-purple-600 hover:text-purple-700 font-medium"
+                    >
+                      Share
+                    </button>
+                  </div>
+                )}
+                
+                {/* Purple repost icon badge */}
+                <div className="absolute -bottom-1 -right-1 bg-purple-600 rounded-full p-1.5 shadow-lg ring-2 ring-white">
+                  <Repeat2 className="h-3 w-3 text-white" />
+                </div>
               </div>
-              
-              {/* Purple repost icon badge */}
-              <div className="absolute -bottom-1 -right-1 bg-purple-600 rounded-full p-1.5 shadow-lg ring-2 ring-white">
-                <Repeat2 className="h-3 w-3 text-white" />
-              </div>
-            </button>
+            ) : (
+              <button 
+                onClick={() => {
+                  setIsEditingRepost(true);
+                  console.log('Bubble clicked, entering edit mode');
+                }}
+                className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse hover:shadow-lg transition-shadow cursor-pointer"
+              >
+                <div className="flex items-center space-x-2">
+                  <div className="w-6 h-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-full flex items-center justify-center">
+                    <span className="text-sm">💬</span>
+                  </div>
+                  <span className="text-xs text-gray-600 font-medium whitespace-nowrap">write a comment</span>
+                </div>
+                
+                {/* Purple repost icon badge */}
+                <div className="absolute -bottom-1 -right-1 bg-purple-600 rounded-full p-1.5 shadow-lg ring-2 ring-white">
+                  <Repeat2 className="h-3 w-3 text-white" />
+                </div>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -438,72 +556,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
           </form>
         )}
 
-        {/* Instagram-style Repost Dialog */}
-        {showRepostDialog && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowRepostDialog(false)}>
-            <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-lg font-semibold mb-4">Add a comment</h3>
-              <div className="mb-4">
-                <Input
-                  type="text"
-                  placeholder="Add a comment or emoji..."
-                  value={repostComment}
-                  onChange={(e) => setRepostComment(e.target.value)}
-                  className="w-full"
-                  autoFocus
-                />
-              </div>
-              <div className="flex justify-end space-x-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowRepostDialog(false);
-                    setRepostComment("");
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={async () => {
-                    // Handle repost with comment
-                    try {
-                      await apiRequest("POST", `/api/posts/${post.id}/repost`, { 
-                        repostNote: repostComment.trim() || null 
-                      });
-                      
-                      // Update cache
-                      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
-                        if (!oldData) return oldData;
-                        return oldData.map((p: any) => 
-                          p.id === post.id 
-                            ? { ...p, isReposted: true, repostsCount: (p.repostsCount || 0) + 1 }
-                            : p
-                        );
-                      });
-                      
-                      setShowRepostDialog(false);
-                      setRepostComment("");
-                      
-                      toast({
-                        title: "Success",
-                        description: "Post shared to your followers!",
-                      });
-                    } catch (error) {
-                      toast({
-                        title: "Error",
-                        description: "Failed to share post",
-                        variant: "destructive",
-                      });
-                    }
-                  }}
-                  className="bg-purple-600 hover:bg-purple-700"
-                >
-                  Share
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+
       </div>
     </article>
   );
