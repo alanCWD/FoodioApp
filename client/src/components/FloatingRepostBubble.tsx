@@ -10,10 +10,13 @@ export function FloatingRepostBubble({ show, onComplete }: FloatingRepostBubbleP
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    console.log("FloatingRepostBubble show prop:", show);
     if (show) {
+      console.log("Setting isVisible to true");
       setIsVisible(true);
       // Auto-hide after 3 seconds
       const timer = setTimeout(() => {
+        console.log("Auto-hiding bubble");
         setIsVisible(false);
         setTimeout(onComplete, 300); // Delay callback to allow fade out
       }, 3000);
@@ -23,7 +26,12 @@ export function FloatingRepostBubble({ show, onComplete }: FloatingRepostBubbleP
     }
   }, [show, onComplete]);
 
-  if (!show && !isVisible) return null;
+  if (!show && !isVisible) {
+    console.log("FloatingRepostBubble not rendering - show:", show, "isVisible:", isVisible);
+    return null;
+  }
+  
+  console.log("FloatingRepostBubble rendering - show:", show, "isVisible:", isVisible);
 
   return (
     <div 

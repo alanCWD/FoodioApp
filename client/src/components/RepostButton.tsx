@@ -31,6 +31,7 @@ export function RepostButton({
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
       // Show floating bubble animation for all repost actions
+      console.log("Setting showFloatingBubble to true");
       setShowFloatingBubble(true);
       
       if (data?.isReposted) {
