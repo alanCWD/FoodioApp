@@ -15,25 +15,29 @@ export function FloatingRepostBubble({ show, onComplete }: FloatingRepostBubbleP
       // Auto-hide after 3 seconds
       const timer = setTimeout(() => {
         setIsVisible(false);
-        onComplete();
+        setTimeout(onComplete, 300); // Delay callback to allow fade out
       }, 3000);
       return () => clearTimeout(timer);
+    } else {
+      setIsVisible(false);
     }
   }, [show, onComplete]);
 
-  if (!isVisible) return null;
+  if (!show && !isVisible) return null;
 
   return (
     <div 
-      className="fixed bottom-20 right-4 z-50 pointer-events-none"
+      className={`fixed bottom-20 right-4 z-50 pointer-events-none transition-all duration-300 ${
+        isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+      }`}
       style={{
-        animation: 'floatGently 2s ease-in-out infinite'
+        animation: isVisible ? 'floatGently 2s ease-in-out infinite' : 'none'
       }}
     >
       {/* Main comment bubble */}
-      <div className="relative bg-white rounded-full p-3 shadow-lg border">
+      <div className="relative bg-white rounded-full p-3 shadow-lg border border-gray-200">
         <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-          <span className="text-xs text-gray-600">💬</span>
+          <span className="text-lg">💬</span>
         </div>
         
         {/* Purple repost icon badge */}
@@ -41,8 +45,6 @@ export function FloatingRepostBubble({ show, onComplete }: FloatingRepostBubbleP
           <Repeat2 className="h-3 w-3 text-white" />
         </div>
       </div>
-
-
     </div>
   );
 }
