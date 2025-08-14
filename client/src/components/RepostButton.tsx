@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { FloatingRepostBubble } from "@/components/FloatingRepostBubble";
 
 interface RepostButtonProps {
   postId: string;
@@ -31,6 +32,7 @@ export function RepostButton({
 }: RepostButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [repostNote, setRepostNote] = useState("");
+  const [showFloatingBubble, setShowFloatingBubble] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -47,6 +49,10 @@ export function RepostButton({
       
       setIsDialogOpen(false);
       setRepostNote("");
+      
+      if (data.isReposted) {
+        setShowFloatingBubble(true);
+      }
       
       toast({
         title: data.isReposted ? "Post reposted!" : "Repost removed",
@@ -90,18 +96,20 @@ export function RepostButton({
         data-testid={`button-repost-${postId}`}
       >
         <Repeat2 
-          className={`h-5 w-5 transition-colors ${
-            isReposted ? "text-green-600 fill-green-600" : "text-gray-600 dark:text-gray-400"
+          className={`h-6 w-6 transition-colors ${
+            isReposted ? "text-green-600 fill-green-600" : "text-gray-700 hover:text-green-600"
           }`} 
         />
-        <span 
-          className={`text-sm ${
-            isReposted ? "text-green-600" : "text-gray-600 dark:text-gray-400"
-          }`}
-          data-testid={`text-reposts-count-${postId}`}
-        >
-          {repostsCount}
-        </span>
+        {repostsCount > 0 && (
+          <span 
+            className={`text-sm font-medium ${
+              isReposted ? "text-green-600" : "text-gray-700"
+            }`}
+            data-testid={`text-reposts-count-${postId}`}
+          >
+            {repostsCount}
+          </span>
+        )}
       </Button>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -149,6 +157,11 @@ export function RepostButton({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <FloatingRepostBubble 
+        show={showFloatingBubble}
+        onComplete={() => setShowFloatingBubble(false)}
+      />
     </>
   );
 }
