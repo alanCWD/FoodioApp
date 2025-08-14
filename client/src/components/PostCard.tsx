@@ -219,17 +219,14 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
           className="w-full aspect-square object-cover"
         />
         {/* Floating bubble overlay */}
-        {/* Debug: Always show bubble for testing */}
-        {true && (
+        {post.isReposted && (
           <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
             <div className="relative bg-white rounded-2xl px-3 py-2 shadow-2xl border border-gray-200 ring-2 ring-purple-100 animate-pulse">
               <div className="flex items-center space-x-2">
                 <div className="w-6 h-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-full flex items-center justify-center">
                   <span className="text-sm">💬</span>
                 </div>
-                <span className="text-xs text-gray-600 font-medium whitespace-nowrap">
-                  write a comment {post.isReposted ? '✅' : '❌'}
-                </span>
+                <span className="text-xs text-gray-600 font-medium whitespace-nowrap">write a comment</span>
               </div>
               
               {/* Purple repost icon badge */}

@@ -24,9 +24,24 @@ export function RepostButton({
       return await apiRequest("POST", `/api/posts/${postId}/repost`, {});
     },
     onSuccess: (data: any) => {
-      // Invalidate posts queries to refresh the feed
+      // Update the specific post in the cache with the new repost status
+      queryClient.setQueryData(["/api/posts"], (oldData: any) => {
+        if (!oldData) return oldData;
+        return oldData.map((post: any) => 
+          post.id === postId 
+            ? { 
+                ...post, 
+                isReposted: data.isReposted,
+                repostsCount: data.isReposted 
+                  ? (post.repostsCount || 0) + 1 
+                  : Math.max((post.repostsCount || 0) - 1, 0)
+              }
+            : post
+        );
+      });
+      
+      // Also invalidate to ensure consistency with server
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      // The floating bubble is now shown directly in PostCard based on post.isReposted state
     },
     onError: (error) => {
       console.error("Repost error:", error);
