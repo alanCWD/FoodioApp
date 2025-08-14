@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { Repeat2 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { FloatingRepostBubble } from "@/components/FloatingRepostBubble";
 
 interface RepostButtonProps {
   postId: string;
@@ -18,7 +16,6 @@ export function RepostButton({
   isReposted = false, 
   className = "" 
 }: RepostButtonProps) {
-  const [showFloatingBubble, setShowFloatingBubble] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -29,21 +26,7 @@ export function RepostButton({
     onSuccess: (data: any) => {
       // Invalidate posts queries to refresh the feed
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      
-      // Toggle floating bubble - show when reposting, hide when unreposting
-      if (data?.isReposted) {
-        setShowFloatingBubble(true);
-        toast({
-          title: "Post reposted!",
-          description: "The post has been shared to your profile",
-        });
-      } else {
-        setShowFloatingBubble(false);
-        toast({
-          title: "Repost removed",
-          description: "The repost has been removed from your profile",
-        });
-      }
+      // The floating bubble is now shown directly in PostCard based on post.isReposted state
     },
     onError: (error) => {
       console.error("Repost error:", error);
@@ -61,32 +44,25 @@ export function RepostButton({
   };
 
   return (
-    <>
-      <button
-        onClick={handleRepost}
-        disabled={repostMutation.isPending}
-        className={`flex items-center space-x-1 disabled:opacity-50 ${className}`}
-        data-testid={`button-repost-${postId}`}
-      >
-        <Repeat2 
-          className={`h-6 w-6 transition-colors ${
-            isReposted ? "text-green-600 fill-green-600" : "text-gray-700 hover:text-green-600"
-          }`} 
-        />
-        <span 
-          className={`text-sm font-medium ${
-            isReposted ? "text-green-600" : "text-gray-700"
-          }`}
-          data-testid={`text-reposts-count-${postId}`}
-        >
-          {repostsCount}
-        </span>
-      </button>
-
-      <FloatingRepostBubble 
-        show={showFloatingBubble}
-        onComplete={() => setShowFloatingBubble(false)}
+    <button
+      onClick={handleRepost}
+      disabled={repostMutation.isPending}
+      className={`flex items-center space-x-1 disabled:opacity-50 ${className}`}
+      data-testid={`button-repost-${postId}`}
+    >
+      <Repeat2 
+        className={`h-6 w-6 transition-colors ${
+          isReposted ? "text-green-600 fill-green-600" : "text-gray-700 hover:text-green-600"
+        }`} 
       />
-    </>
+      <span 
+        className={`text-sm font-medium ${
+          isReposted ? "text-green-600" : "text-gray-700"
+        }`}
+        data-testid={`text-reposts-count-${postId}`}
+      >
+        {repostsCount}
+      </span>
+    </button>
   );
 }
