@@ -34,11 +34,9 @@ export function RepostButton({
       }
       
       const result = await response.json();
-      console.log('Raw API response:', result);
       return result;
     },
     onSuccess: (data: any) => {
-      console.log('Repost success:', { postId, data, dataType: typeof data, dataKeys: Object.keys(data) });
       
       // Update the specific post in the cache with the new repost status
       queryClient.setQueryData(["/api/posts"], (oldData: any) => {
@@ -47,27 +45,21 @@ export function RepostButton({
           return oldData;
         }
         
-        const updatedData = oldData.map((post: any) => {
-          if (post.id === postId) {
-            const updatedPost = { 
-              ...post, 
-              isReposted: data.isReposted,
-              repostsCount: data.isReposted 
-                ? (post.repostsCount || 0) + 1 
-                : Math.max((post.repostsCount || 0) - 1, 0)
-            };
-            console.log('Updated post:', { original: post, updated: updatedPost });
-            return updatedPost;
-          }
-          return post;
-        });
-        
-        console.log('Updated cache data');
-        return updatedData;
+        return oldData.map((post: any) => 
+          post.id === postId 
+            ? { 
+                ...post, 
+                isReposted: data.isReposted,
+                repostsCount: data.isReposted 
+                  ? (post.repostsCount || 0) + 1 
+                  : Math.max((post.repostsCount || 0) - 1, 0)
+              }
+            : post
+        );
       });
       
-      // Also invalidate to ensure consistency with server
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      // Don't invalidate immediately since we're updating cache directly
+      // This prevents the bubble from flickering due to refetch
     },
     onError: (error) => {
       console.error("Repost error:", error);

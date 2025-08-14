@@ -1193,15 +1193,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (existingRepost) {
         // Unrepost
         await storage.unrepostPost(userId, postId);
-        const response = { isReposted: false };
-        console.log('Sending unrepost response:', response);
-        res.json(response);
+        res.json({ isReposted: false });
       } else {
         // Repost
         await storage.repostPost(userId, postId, repostNote || null);
-        const response = { isReposted: true };
-        console.log('Sending repost response:', response);
-        res.json(response);
+        res.json({ isReposted: true });
       }
     } catch (error) {
       console.error("Error toggling repost:", error);
