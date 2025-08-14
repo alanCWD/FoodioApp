@@ -1190,14 +1190,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check if already reposted
       const existingRepost = await storage.getRepost(userId, postId);
-      if (existingRepost) {
-        // Unrepost
-        await storage.unrepostPost(userId, postId);
-        res.json({ isReposted: false });
-      } else {
-        // Repost
-        await storage.repostPost(userId, postId, repostNote || null);
+      
+      // If there's a repost note (comment), always treat as repost (even if already reposted)
+      if (repostNote && repostNote.trim()) {
+        if (existingRepost) {
+          // Update existing repost with new comment
+          await storage.unrepostPost(userId, postId);
+          await storage.repostPost(userId, postId, repostNote.trim());
+        } else {
+          // Create new repost with comment
+          await storage.repostPost(userId, postId, repostNote.trim());
+        }
         res.json({ isReposted: true });
+      } else {
+        // No comment provided, use toggle behavior
+        if (existingRepost) {
+          // Unrepost
+          await storage.unrepostPost(userId, postId);
+          res.json({ isReposted: false });
+        } else {
+          // Repost
+          await storage.repostPost(userId, postId, null);
+          res.json({ isReposted: true });
+        }
       }
     } catch (error) {
       console.error("Error toggling repost:", error);
