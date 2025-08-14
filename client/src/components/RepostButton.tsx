@@ -38,25 +38,22 @@ export function RepostButton({
 
   const repostMutation = useMutation({
     mutationFn: async ({ note }: { note?: string }) => {
-      return await apiRequest(`/api/posts/${postId}/repost`, {
-        method: "POST",
-        body: JSON.stringify({ repostNote: note }),
-      });
+      return await apiRequest("POST", `/api/posts/${postId}/repost`, { repostNote: note });
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       // Invalidate posts queries to refresh the feed
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
       setIsDialogOpen(false);
       setRepostNote("");
       
-      if (data.isReposted) {
+      if (data?.isReposted) {
         setShowFloatingBubble(true);
       }
       
       toast({
-        title: data.isReposted ? "Post reposted!" : "Repost removed",
-        description: data.isReposted 
+        title: data?.isReposted ? "Post reposted!" : "Repost removed",
+        description: data?.isReposted 
           ? "The post has been shared to your profile" 
           : "The repost has been removed from your profile",
       });
@@ -87,12 +84,10 @@ export function RepostButton({
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="sm"
+      <button
         onClick={handleRepost}
-        className={`flex items-center space-x-1 hover:bg-gray-100 dark:hover:bg-gray-800 ${className}`}
         disabled={repostMutation.isPending}
+        className={`flex items-center space-x-1 disabled:opacity-50 ${className}`}
         data-testid={`button-repost-${postId}`}
       >
         <Repeat2 
@@ -100,17 +95,15 @@ export function RepostButton({
             isReposted ? "text-green-600 fill-green-600" : "text-gray-700 hover:text-green-600"
           }`} 
         />
-        {repostsCount > 0 && (
-          <span 
-            className={`text-sm font-medium ${
-              isReposted ? "text-green-600" : "text-gray-700"
-            }`}
-            data-testid={`text-reposts-count-${postId}`}
-          >
-            {repostsCount}
-          </span>
-        )}
-      </Button>
+        <span 
+          className={`text-sm font-medium ${
+            isReposted ? "text-green-600" : "text-gray-700"
+          }`}
+          data-testid={`text-reposts-count-${postId}`}
+        >
+          {repostsCount}
+        </span>
+      </button>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-md">

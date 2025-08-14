@@ -42,14 +42,7 @@ export function FloatingRepostBubble({ show, onComplete }: FloatingRepostBubbleP
         </div>
       </div>
 
-      <style jsx>{`
-        @keyframes floatGently {
-          0%, 100% { transform: translateX(0px) translateY(0px); }
-          25% { transform: translateX(-2px) translateY(-1px); }
-          50% { transform: translateX(1px) translateY(-2px); }
-          75% { transform: translateX(-1px) translateY(-1px); }
-        }
-      `}</style>
+
     </div>
   );
 }
