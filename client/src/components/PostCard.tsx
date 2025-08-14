@@ -126,9 +126,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
             ? { 
                 ...p, 
                 isReposted: result.isReposted,
-                repostsCount: result.isReposted 
-                  ? (p.repostsCount || 0) + 1 
-                  : Math.max((p.repostsCount || 0) - 1, 0)
+                repostsCount: result.repostCount || p.repostsCount || 0
               }
             : p
         );

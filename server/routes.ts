@@ -1201,17 +1201,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create new repost with comment
           await storage.repostPost(userId, postId, repostNote.trim());
         }
-        res.json({ isReposted: true });
+        
+        // Get updated repost count
+        const repostCount = await storage.getRepostCount(postId);
+        res.json({ isReposted: true, repostCount });
       } else {
         // No comment provided, use toggle behavior
         if (existingRepost) {
           // Unrepost
           await storage.unrepostPost(userId, postId);
-          res.json({ isReposted: false });
+          const repostCount = await storage.getRepostCount(postId);
+          res.json({ isReposted: false, repostCount });
         } else {
           // Repost
           await storage.repostPost(userId, postId, null);
-          res.json({ isReposted: true });
+          const repostCount = await storage.getRepostCount(postId);
+          res.json({ isReposted: true, repostCount });
         }
       }
     } catch (error) {

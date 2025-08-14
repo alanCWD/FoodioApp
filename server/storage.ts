@@ -92,6 +92,7 @@ export interface IStorage {
   repostPost(userId: string, postId: string, repostNote?: string): Promise<Repost>;
   unrepostPost(userId: string, postId: string): Promise<void>;
   getRepost(userId: string, postId: string): Promise<Repost | undefined>;
+  getRepostCount(postId: string): Promise<number>;
   
   // Search operations
   searchUsers(query: string): Promise<User[]>;
@@ -1273,6 +1274,15 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(reposts.userId, userId), eq(reposts.postId, postId)));
     
     return repost;
+  }
+
+  async getRepostCount(postId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(reposts)
+      .where(eq(reposts.postId, postId));
+    
+    return result[0]?.count || 0;
   }
 }
 
