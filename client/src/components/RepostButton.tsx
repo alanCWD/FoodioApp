@@ -30,15 +30,15 @@ export function RepostButton({
       // Invalidate posts queries to refresh the feed
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       
-      // Show floating bubble animation for all repost actions
-      setShowFloatingBubble(true);
-      
+      // Toggle floating bubble - show when reposting, hide when unreposting
       if (data?.isReposted) {
+        setShowFloatingBubble(true);
         toast({
           title: "Post reposted!",
           description: "The post has been shared to your profile",
         });
       } else {
+        setShowFloatingBubble(false);
         toast({
           title: "Repost removed",
           description: "The repost has been removed from your profile",
