@@ -60,6 +60,10 @@ export const posts = pgTable("posts", {
   hashtags: text("hashtags").array(),
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
+  repostsCount: integer("reposts_count").default(0),
+  originalPostId: varchar("original_post_id").references(() => posts.id), // For reposts
+  repostNote: text("repost_note"), // User's note when reposting
+  isRepost: boolean("is_repost").default(false),
   instagramSynced: boolean("instagram_synced").default(false), // Track if synced to Instagram
   instagramPostId: varchar("instagram_post_id"), // Store Instagram post ID
   createdAt: timestamp("created_at").defaultNow(),
@@ -102,6 +106,14 @@ export const saves = pgTable("saves", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const reposts = pgTable("reposts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  postId: varchar("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  repostNote: text("repost_note"), // User's optional note when reposting
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({
   posts: many(posts),
@@ -111,6 +123,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   following: many(follows, { relationName: "follower" }),
   followers: many(follows, { relationName: "following" }),
   saves: many(saves),
+  reposts: many(reposts),
   businessProfile: one(businessProfiles),
 }));
 
@@ -123,9 +136,18 @@ export const postsRelations = relations(posts, ({ one, many }) => ({
     fields: [posts.userId],
     references: [businessProfiles.userId],
   }),
+  originalPost: one(posts, {
+    fields: [posts.originalPostId],
+    references: [posts.id],
+    relationName: "reposts",
+  }),
+  reposts: many(posts, {
+    relationName: "reposts",
+  }),
   likes: many(likes),
   comments: many(comments),
   saves: many(saves),
+  userReposts: many(reposts),
 }));
 
 export const storiesRelations = relations(stories, ({ one }) => ({
@@ -177,6 +199,17 @@ export const savesRelations = relations(saves, ({ one }) => ({
   }),
   post: one(posts, {
     fields: [saves.postId],
+    references: [posts.id],
+  }),
+}));
+
+export const repostsRelations = relations(reposts, ({ one }) => ({
+  user: one(users, {
+    fields: [reposts.userId],
+    references: [users.id],
+  }),
+  post: one(posts, {
+    fields: [reposts.postId],
     references: [posts.id],
   }),
 }));
@@ -272,6 +305,13 @@ export const insertPostSchema = createInsertSchema(posts).omit({
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 
+export type Repost = typeof reposts.$inferSelect;
+export type InsertRepost = typeof reposts.$inferInsert;
+export const insertRepostSchema = createInsertSchema(reposts).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertStorySchema = createInsertSchema(stories).omit({
   id: true,
   createdAt: true,
@@ -296,8 +336,10 @@ export type PostWithUser = Post & {
   likes: Like[];
   comments: (Comment & { user: User })[];
   saves: Save[];
+  originalPost?: PostWithUser; // For reposts
   isLiked?: boolean;
   isSaved?: boolean;
+  isReposted?: boolean;
 };
 
 export type StoryWithUser = Story & {

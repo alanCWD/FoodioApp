@@ -6,6 +6,7 @@ import {
   comments,
   follows,
   saves,
+  reposts,
   cityInstagramSettings,
   adminUsers,
   businessProfiles,
@@ -26,6 +27,7 @@ import {
   type Like,
   type Follow,
   type Save,
+  type Repost,
   type CityInstagramSettings,
   type InsertCityInstagramSettings,
   type AdminUser,
@@ -85,6 +87,11 @@ export interface IStorage {
   // Saves operations
   toggleSave(userId: string, postId: string): Promise<boolean>;
   getSavedPosts(userId: string): Promise<PostWithUser[]>;
+  
+  // Reposts operations
+  repostPost(userId: string, postId: string, repostNote?: string): Promise<Repost>;
+  unrepostPost(userId: string, postId: string): Promise<void>;
+  getRepost(userId: string, postId: string): Promise<Repost | undefined>;
   
   // Search operations
   searchUsers(query: string): Promise<User[]>;
@@ -1219,6 +1226,53 @@ export class DatabaseStorage implements IStorage {
       .where(eq(videoReviews.id, view.videoReviewId));
     
     return newView;
+  }
+
+  // Repost operations
+  async repostPost(userId: string, postId: string, repostNote?: string): Promise<Repost> {
+    // First, increment reposts count on the original post
+    await db
+      .update(posts)
+      .set({ 
+        repostsCount: sql`${posts.repostsCount} + 1`
+      })
+      .where(eq(posts.id, postId));
+
+    // Create the repost record
+    const [repost] = await db
+      .insert(reposts)
+      .values({
+        userId,
+        postId,
+        repostNote,
+      })
+      .returning();
+
+    return repost;
+  }
+
+  async unrepostPost(userId: string, postId: string): Promise<void> {
+    // Delete the repost record
+    await db
+      .delete(reposts)
+      .where(and(eq(reposts.userId, userId), eq(reposts.postId, postId)));
+
+    // Decrement reposts count on the original post
+    await db
+      .update(posts)
+      .set({ 
+        repostsCount: sql`${posts.repostsCount} - 1`
+      })
+      .where(eq(posts.id, postId));
+  }
+
+  async getRepost(userId: string, postId: string): Promise<Repost | undefined> {
+    const [repost] = await db
+      .select()
+      .from(reposts)
+      .where(and(eq(reposts.userId, userId), eq(reposts.postId, postId)));
+    
+    return repost;
   }
 }
 

@@ -1177,6 +1177,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Repost/unrepost a post
+  app.post("/api/posts/:id/repost", isAuthenticated, async (req, res) => {
+    try {
+      const postId = req.params.id;
+      const userId = req.user?.claims?.sub;
+      const { repostNote } = req.body;
+
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Check if already reposted
+      const existingRepost = await storage.getRepost(userId, postId);
+      if (existingRepost) {
+        // Unrepost
+        await storage.unrepostPost(userId, postId);
+        res.json({ isReposted: false });
+      } else {
+        // Repost
+        await storage.repostPost(userId, postId, repostNote || null);
+        res.json({ isReposted: true });
+      }
+    } catch (error) {
+      console.error("Error toggling repost:", error);
+      res.status(500).json({ message: "Failed to toggle repost" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

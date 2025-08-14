@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PostWithUser } from "@shared/schema";
 import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, MapPin } from "lucide-react";
+import { RepostButton } from "@/components/RepostButton";
 import { formatDistanceToNow } from "date-fns";
 
 interface PostCardProps {
@@ -237,6 +238,11 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
             <button onClick={() => setShowComments(!showComments)}>
               <MessageCircle className="h-6 w-6 text-gray-700 hover:text-gray-600" />
             </button>
+            <RepostButton 
+              postId={post.id}
+              repostsCount={post.repostsCount || 0}
+              isReposted={post.isReposted}
+            />
             <button 
               onClick={handleShareToInstagram}
               disabled={shareToInstagramMutation.isPending}
