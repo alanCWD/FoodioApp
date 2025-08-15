@@ -22,6 +22,7 @@ import YouTubeEmbedGenerator from "@/pages/youtube-embed-generator";
 import Foodies from "@/pages/foodies";
 import AuthTest from "@/pages/auth-test";
 import Reposts from "@/pages/reposts";
+import VendastaSetup from "@/pages/vendasta-setup";
 
 const TestVocalVideo = lazy(() => import("@/pages/test-vocalvideo"));
 
@@ -67,7 +68,7 @@ function Router() {
           <Route path="/youtube-embed" component={YouTubeEmbedGenerator} />
           <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
-          <Route path="/vendasta-setup" component={lazy(() => import('./pages/vendasta-setup'))} />
+          <Route path="/vendasta-setup" component={VendastaSetup} />
 
           <Route component={NotFound} />
         </>

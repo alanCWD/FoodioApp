@@ -107,9 +107,8 @@ export class VendastaOAuthService {
           'Accept': 'application/json'
         },
         body: new URLSearchParams({
-          grant_type: 'client_credentials',
-          client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
-          client_assertion: assertion
+          grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+          assertion: assertion
         })
       });
 

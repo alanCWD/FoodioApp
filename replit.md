@@ -52,7 +52,7 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Real VocalVideo Integration**: Uses actual VocalVideo campaign page for authentic video testimonials
 - ✓ **Manual Video Completion**: Users record on VocalVideo platform and return to complete review submission
 - ✓ **Instagram-Style Repost System**: Inline bubble editing with comment support, emoji picker, and accurate repost count synchronization
-- 🔄 **Vendasta API Integration**: Credentials configured, API endpoints returning 404 - requires Partner API access level
+- 🔄 **Vendasta Platform API Integration**: OAuth2 implementation complete, credentials configured, but requires authorization_code grant type instead of service account JWT-bearer flow
 - ⚠️ Instagram API integration requires credentials setup for actual forwarding
 - ⚠️ Vendasta API requires partner credentials for accessing real business database
 

@@ -929,8 +929,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/vendasta/businesses', async (req, res) => {
     try {
-      const businesses = await vendastaApi.getBusinessProfiles();
-      res.json(businesses);
+      const { vendastaPlatformApi } = await import('./vendastaPlatformApi.js');
+      const businesses = await vendastaPlatformApi.searchRestaurantsInVictoria(20);
+      const convertedBusinesses = businesses.map(b => vendastaPlatformApi.convertToInternalFormat(b));
+      res.json(convertedBusinesses);
     } catch (error) {
       console.error("Error fetching Vendasta businesses:", error);
       res.status(500).json({ 
