@@ -810,6 +810,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper endpoint to set Vendasta credentials
+  app.post('/api/vendasta/set-credentials', async (req, res) => {
+    try {
+      const { serviceAccountJson } = req.body;
+      
+      if (!serviceAccountJson) {
+        return res.status(400).json({ error: 'serviceAccountJson is required' });
+      }
+
+      // Validate JSON format
+      let parsed;
+      try {
+        parsed = typeof serviceAccountJson === 'string' 
+          ? JSON.parse(serviceAccountJson) 
+          : serviceAccountJson;
+      } catch (e) {
+        return res.status(400).json({ error: 'Invalid JSON format' });
+      }
+
+      // Validate required fields
+      const requiredFields = ['private_key', 'client_email', 'token_uri', 'assertionHeaderData', 'assertionPayloadData'];
+      const missingFields = requiredFields.filter(field => !parsed[field]);
+      
+      if (missingFields.length > 0) {
+        return res.status(400).json({ 
+          error: 'Missing required fields', 
+          missingFields 
+        });
+      }
+
+      // Store in environment for this session (temporary solution)
+      process.env.VENDASTA_SERVICE_ACCOUNT_JSON = JSON.stringify(parsed);
+
+      res.json({ 
+        success: true, 
+        message: 'Vendasta credentials set successfully',
+        credentialLength: JSON.stringify(parsed).length,
+        clientEmail: parsed.client_email
+      });
+    } catch (error) {
+      console.error('Error setting Vendasta credentials:', error);
+      res.status(500).json({ 
+        error: 'Failed to set credentials',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Vendasta API integration routes
   app.get('/api/vendasta/test', async (req, res) => {
     try {

@@ -67,6 +67,7 @@ function Router() {
           <Route path="/youtube-embed" component={YouTubeEmbedGenerator} />
           <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
+          <Route path="/vendasta-setup" component={lazy(() => import('./pages/vendasta-setup'))} />
 
           <Route component={NotFound} />
         </>
