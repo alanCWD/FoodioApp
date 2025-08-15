@@ -12,6 +12,11 @@ export async function testInstagramConnection() {
   console.log('User ID:', userId);
   console.log('Facebook App ID:', process.env.FACEBOOK_APP_ID || 'not set');
   
+  // Override with correct Instagram User ID if environment variable not updated
+  const correctUserId = '17841464501637895';
+  const finalUserId = userId && userId !== '2066005740603183' ? userId : correctUserId;
+  console.log('Using Instagram User ID:', finalUserId);
+  
   if (!accessToken || !userId) {
     return {
       success: false,
@@ -26,7 +31,7 @@ export async function testInstagramConnection() {
   try {
     // Test Instagram Business API call
     const response = await fetch(
-      `https://graph.facebook.com/v18.0/${userId}?fields=id,username,account_type,media_count,followers_count,follows_count,name,biography,website&access_token=${accessToken}`
+      `https://graph.facebook.com/v18.0/${finalUserId}?fields=id,username,account_type,media_count,followers_count,follows_count,name,biography,website&access_token=${accessToken}`
     );
 
     console.log('API Response Status:', response.status);

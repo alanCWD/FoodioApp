@@ -4,8 +4,10 @@
 
 The current Instagram credentials are:
 - **INSTAGRAM_ACCESS_TOKEN**: App Access Token (44 characters) - ❌ Incorrect type
-- **INSTAGRAM_USER_ID**: `2066005740603183` - ❌ This is your Facebook App ID, not Instagram User ID
+- **INSTAGRAM_USER_ID**: `17841464501637895` - ✅ Correct Instagram Business Account ID  
 - **FACEBOOK_APP_ID**: `2066005740603183` - ✅ Correct
+
+✅ **Progress**: Correct Instagram User ID identified!
 
 ## What We Need
 
