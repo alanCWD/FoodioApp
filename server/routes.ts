@@ -1469,17 +1469,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Content creators endpoints
   app.get('/api/content-creators', async (req, res) => {
     try {
-      const { contentCreators } = await import('../shared/schema.js');
-      const { eq } = await import('drizzle-orm');
-      const cityCode = req.query.city || 'victoria';
-      
-      const creators = await db
-        .select()
-        .from(contentCreators)
-        .where(eq(contentCreators.cityCode, cityCode))
-        .where(eq(contentCreators.isFeatured, true))
-        .orderBy(contentCreators.sortOrder);
-      
+      const creators = await storage.getContentCreators(req.query.city as string || 'victoria');
       res.json(creators);
     } catch (error) {
       console.error('Error fetching content creators:', error);

@@ -14,6 +14,7 @@ import {
   videoReviewLikes,
   videoReviewComments,
   videoReviewViews,
+  contentCreators,
   type User,
   type UpsertUser,
   type Post,
@@ -40,6 +41,7 @@ import {
   type VideoReviewLike,
   type VideoReviewComment,
   type VideoReviewView,
+  type ContentCreator,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, gt } from "drizzle-orm";
@@ -129,6 +131,9 @@ export interface IStorage {
   
   // Video Review Views operations
   recordVideoReviewView(view: Omit<VideoReviewView, 'id' | 'createdAt'>): Promise<VideoReviewView>;
+
+  // Content Creators operations
+  getContentCreators(cityCode?: string): Promise<ContentCreator[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1344,6 +1349,20 @@ export class DatabaseStorage implements IStorage {
     );
 
     return transformedReposts;
+  }
+
+  // Content Creators operations
+  async getContentCreators(cityCode: string = 'victoria'): Promise<ContentCreator[]> {
+    const creators = await db
+      .select()
+      .from(contentCreators)
+      .where(and(
+        eq(contentCreators.cityCode, cityCode),
+        eq(contentCreators.isFeatured, true)
+      ))
+      .orderBy(contentCreators.sortOrder);
+    
+    return creators;
   }
 }
 
