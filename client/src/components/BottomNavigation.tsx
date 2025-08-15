@@ -37,20 +37,7 @@ export function BottomNavigation({ currentUserId }: BottomNavigationProps) {
       path: "/video-reviews",
       label: "Videos",
     },
-    {
-      icon: () => (
-        <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-          <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
-        </svg>
-      ),
-      activeIcon: () => (
-        <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-          <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
-        </svg>
-      ),
-      path: "/reposts",
-      label: "Reposts",
-    },
+
     {
       icon: FoodiesIcon as any,
       activeIcon: FilledFoodies as any,
@@ -72,8 +59,7 @@ export function BottomNavigation({ currentUserId }: BottomNavigationProps) {
           const isActive = location === item.path || 
             (item.path === "/" && location === "/") ||
             (item.path === "/foodies" && location.startsWith("/foodies")) ||
-            (item.path === "/video-reviews" && location.startsWith("/video-reviews")) ||
-            (item.path === "/reposts" && location.startsWith("/reposts"));
+            (item.path === "/video-reviews" && location.startsWith("/video-reviews"));
 
           const IconComponent = isActive ? item.activeIcon : item.icon;
 

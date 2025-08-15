@@ -24,6 +24,7 @@ Preferred communication style: Simple, everyday language.
 - ✓ **Streamlined Post Creation**: Removed location field (restaurant provides this) and cuisine type (available in Google Business Profile data)
 - ✓ **Enhanced Hashtag System**: Added popular hashtag suggestions with tap-to-add functionality for better content discovery
 - ✓ **Instagram-Style Repost Feature**: Complete inline repost functionality with bubble editing, emoji picker, and accurate count tracking
+- ✓ **Foodies Tab Structure**: Organized Foodies page into Feed, Reels, and Reposts tabs for better content discovery
 
 ### January 11, 2025
 - ✓ Renamed "Instagram Clone" to "Foodio" in admin panel navigation

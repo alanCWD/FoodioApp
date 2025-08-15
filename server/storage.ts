@@ -1331,6 +1331,7 @@ export class DatabaseStorage implements IStorage {
             isLiked: false, // Default for now
             isSaved: false, // Default for now
             isReposted: false, // Default for now
+            comments: [], // Add empty comments array
             user: {
               id: postAuthor?.id,
               firstName: postAuthor?.firstName,

@@ -67,7 +67,7 @@ function Router() {
           <Route path="/youtube-embed" component={YouTubeEmbedGenerator} />
           <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
-          <Route path="/reposts" component={Reposts} />
+
           <Route component={NotFound} />
         </>
       )}
