@@ -1405,27 +1405,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/instagram/test', async (req, res) => {
     try {
-      const { instagramApi } = await import('./instagramApi.js');
-      const isConnected = await instagramApi.testConnection();
+      const { instagramDebugger } = await import('./instagramDebug.js');
       
-      if (isConnected) {
-        const profile = await instagramApi.getUserProfile();
-        res.json({
-          connected: true,
-          message: 'Instagram Business API connection successful',
-          profile: {
-            username: profile.username,
-            followers: profile.followers_count,
-            following: profile.follows_count,
-            posts: profile.media_count
-          }
-        });
-      } else {
-        res.json({
-          connected: false,
-          message: 'Instagram Business API connection failed'
-        });
-      }
+      // Run comprehensive debug tests
+      const debugResults = await instagramDebugger.debugToken();
+      
+      // Try direct approach
+      const directResults = await instagramDebugger.getInstagramDataDirect();
+      
+      res.json({
+        connected: directResults.success,
+        message: directResults.success ? 'Instagram API connection successful' : 'Instagram API connection failed',
+        debug: debugResults,
+        direct_approach: directResults,
+        profile: directResults.success ? {
+          username: directResults.account?.username,
+          followers: directResults.account?.followers_count,
+          following: directResults.account?.follows_count,
+          posts: directResults.account?.media_count
+        } : null
+      });
     } catch (error) {
       console.error('Instagram API test failed:', error);
       res.status(500).json({

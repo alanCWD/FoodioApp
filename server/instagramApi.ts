@@ -53,6 +53,7 @@ export class InstagramBusinessAPI {
 
   /**
    * Get Instagram Business Account ID
+   * Try different approaches for finding the account
    */
   async getBusinessAccountId(): Promise<string> {
     if (this.accountId) {
@@ -60,38 +61,51 @@ export class InstagramBusinessAPI {
     }
 
     try {
-      // First get the user's pages (Facebook pages connected to Instagram)
+      // Try direct approach first - if token is for Instagram Business Account
+      try {
+        const directResponse = await fetch(
+          `${this.baseUrl}/me?fields=id,username,account_type&access_token=${this.accessToken}`
+        );
+        
+        if (directResponse.ok) {
+          const data = await directResponse.json();
+          if (data.id && data.account_type) {
+            this.accountId = data.id;
+            console.log(`Found Instagram Business Account (direct): ${this.accountId}`);
+            return this.accountId;
+          }
+        }
+      } catch (error) {
+        console.log('Direct approach failed, trying pages approach...');
+      }
+
+      // Fallback: Get user's pages (Facebook pages connected to Instagram)
       const pagesResponse = await fetch(
-        `${this.baseUrl}/me/accounts?access_token=${this.accessToken}`
+        `${this.baseUrl}/me/accounts?fields=id,name,access_token,instagram_business_account&access_token=${this.accessToken}`
       );
 
       if (!pagesResponse.ok) {
-        throw new Error(`Pages API error: ${pagesResponse.status} ${pagesResponse.statusText}`);
+        const errorText = await pagesResponse.text();
+        console.error('Pages API response:', errorText);
+        
+        // If we can't access pages, the token might be directly for Instagram
+        // Try using the token as-is with a hardcoded account ID approach
+        throw new Error(`Pages API error: ${pagesResponse.status} ${pagesResponse.statusText} - ${errorText}`);
       }
 
       const pagesData = await pagesResponse.json();
+      console.log('Pages data:', JSON.stringify(pagesData, null, 2));
 
       // Find the page with Instagram business account
       for (const page of pagesData.data || []) {
-        try {
-          const instagramResponse = await fetch(
-            `${this.baseUrl}/${page.id}?fields=instagram_business_account&access_token=${page.access_token}`
-          );
-
-          if (instagramResponse.ok) {
-            const instagramData = await instagramResponse.json();
-            if (instagramData.instagram_business_account?.id) {
-              this.accountId = instagramData.instagram_business_account.id;
-              console.log(`Found Instagram Business Account: ${this.accountId}`);
-              return this.accountId;
-            }
-          }
-        } catch (error) {
-          console.warn(`Error checking page ${page.id} for Instagram account:`, error);
+        if (page.instagram_business_account?.id) {
+          this.accountId = page.instagram_business_account.id;
+          console.log(`Found Instagram Business Account via page: ${this.accountId}`);
+          return this.accountId;
         }
       }
 
-      throw new Error('No Instagram Business Account found');
+      throw new Error('No Instagram Business Account found in pages');
     } catch (error) {
       console.error('Error getting Instagram Business Account ID:', error);
       throw error;

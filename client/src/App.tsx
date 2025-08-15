@@ -23,6 +23,7 @@ import Foodies from "@/pages/foodies";
 import AuthTest from "@/pages/auth-test";
 import Reposts from "@/pages/reposts";
 import VendastaSetup from "@/pages/vendasta-setup";
+import InstagramSetup from "@/pages/instagram-setup";
 
 const TestVocalVideo = lazy(() => import("@/pages/test-vocalvideo"));
 
@@ -69,7 +70,7 @@ function Router() {
           <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
           <Route path="/vendasta-setup" component={VendastaSetup} />
-          <Route path="/instagram-setup" component={lazy(() => import('./pages/instagram-setup'))} />
+          <Route path="/instagram-setup" component={InstagramSetup} />
 
           <Route component={NotFound} />
         </>
