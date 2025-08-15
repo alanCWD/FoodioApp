@@ -22,10 +22,35 @@ export default function Foodies() {
     <div className="max-w-md mx-auto bg-white min-h-screen">
       {/* Header */}
       <div className="sticky top-0 bg-white border-b border-gray-200 z-10 px-4 py-3">
-        <h1 className="text-xl font-bold text-center">Foodies</h1>
-        <p className="text-sm text-gray-600 text-center mt-1">
-          Discover content from our community
-        </p>
+        <div className="flex items-center space-x-4 mb-3">
+          <img
+            src="/attached_assets/Foodio QR_1754952556280.png"
+            alt="Foodio Team"
+            className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
+          />
+          <div className="flex-1">
+            <h1 className="text-xl font-bold">Foodies</h1>
+            <p className="text-sm text-gray-600">Victoria's food community</p>
+          </div>
+        </div>
+        
+        {/* Stats */}
+        <div className="flex justify-around text-center border-t border-gray-100 pt-3">
+          <div>
+            <span className="block text-lg font-bold text-gray-900">
+              {posts?.length || 0}
+            </span>
+            <span className="text-xs text-gray-600">Posts</span>
+          </div>
+          <div>
+            <span className="block text-lg font-bold text-gray-900">2.3K</span>
+            <span className="text-xs text-gray-600">Following</span>
+          </div>
+          <div>
+            <span className="block text-lg font-bold text-gray-900">8.7K</span>
+            <span className="text-xs text-gray-600">Followers</span>
+          </div>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -38,31 +63,37 @@ export default function Foodies() {
 
         {/* Feed Tab */}
         <TabsContent value="feed" className="mt-0">
-          <div className="space-y-0">
-            {postsLoading ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-              </div>
-            ) : posts && posts.length > 0 ? (
-              posts.map((post: any) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  currentUserId={user?.id || ""}
-                />
-              ))
-            ) : (
-              <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-                  <span className="text-2xl">🍽️</span>
+          {postsLoading ? (
+            <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            </div>
+          ) : posts && posts.length > 0 ? (
+            <div className="grid grid-cols-3 gap-1 p-1">
+              {posts.map((post: any) => (
+                <div key={post.id} className="aspect-square">
+                  <img
+                    src={post.imageUrl}
+                    alt={post.caption}
+                    className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                    onClick={() => {
+                      // Future: Open post modal
+                      console.log('Open post:', post.id);
+                    }}
+                  />
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No posts yet</h3>
-                <p className="text-gray-600 text-center text-sm">
-                  Our foodies team content will appear here soon
-                </p>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 px-4">
+              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                <span className="text-2xl">🍽️</span>
               </div>
-            )}
-          </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No posts yet</h3>
+              <p className="text-gray-600 text-center text-sm">
+                Our foodies team content will appear here soon
+              </p>
+            </div>
+          )}
         </TabsContent>
 
         {/* Reels Tab */}
@@ -80,53 +111,43 @@ export default function Foodies() {
 
         {/* Reposts Tab */}
         <TabsContent value="reposts" className="mt-0">
-          <div className="space-y-0">
-            {repostsLoading ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-              </div>
-            ) : reposts && reposts.length > 0 ? (
-              reposts.map((repost: any) => (
-                <div key={`${repost.id}-${repost.userId}`} className="border-b border-gray-100">
-                  {/* Repost Header */}
-                  <div className="px-4 py-3 flex items-center space-x-3 bg-purple-50">
-                    <img
-                      src={repost.user.profileImageUrl || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face'}
-                      alt={`${repost.user.firstName} ${repost.user.lastName}`}
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium text-sm">
-                          {repost.user.firstName} {repost.user.lastName}
-                        </span>
-                        <span className="text-purple-600 text-xs">reposted</span>
-                      </div>
-                      {repost.repostNote && (
-                        <p className="text-sm text-gray-700 mt-1">"{repost.repostNote}"</p>
-                      )}
-                    </div>
-                    <span className="text-xs text-gray-500">
-                      {new Date(repost.createdAt).toLocaleDateString()}
-                    </span>
+          {repostsLoading ? (
+            <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            </div>
+          ) : reposts && reposts.length > 0 ? (
+            <div className="grid grid-cols-3 gap-1 p-1">
+              {reposts.map((repost: any) => (
+                <div key={`${repost.id}-${repost.userId}`} className="aspect-square relative">
+                  <img
+                    src={repost.originalPost.imageUrl}
+                    alt={repost.originalPost.caption}
+                    className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                    onClick={() => {
+                      // Future: Open repost modal showing repost details
+                      console.log('Open repost:', repost.id);
+                    }}
+                  />
+                  {/* Repost indicator */}
+                  <div className="absolute top-1 right-1 bg-purple-600 text-white rounded-full p-1">
+                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+                    </svg>
                   </div>
-                  
-                  {/* Original Post */}
-                  <PostCard post={repost.originalPost} currentUserId={user?.id || ""} />
                 </div>
-              ))
-            ) : (
-              <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-                  <span className="text-2xl">🔄</span>
-                </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No reposts yet</h3>
-                <p className="text-gray-600 text-center text-sm">
-                  When foodies repost content, you'll see it here
-                </p>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 px-4">
+              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                <span className="text-2xl">🔄</span>
               </div>
-            )}
-          </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No reposts yet</h3>
+              <p className="text-gray-600 text-center text-sm">
+                When foodies repost content, you'll see it here
+              </p>
+            </div>
+          )}
         </TabsContent>
       </Tabs>
 
