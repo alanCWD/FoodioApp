@@ -45,65 +45,64 @@ export default function Foodies() {
     <div className="max-w-md mx-auto bg-white min-h-screen">
       {/* Header */}
       <div className="sticky top-0 bg-white border-b border-gray-200 z-10 px-4 py-3">
-        {/* Foodio.Victoria Profile */}
-        <div className="flex items-center space-x-4 mb-3">
-          <img
-            src="/attached_assets/Foodio QR_1754952556280.png"
-            alt="Foodio Victoria"
-            className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
-          />
-          <div className="flex-1">
-            <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-bold">Foodio Victoria</h1>
-              <CheckCircle className="w-5 h-5 text-blue-500" />
-            </div>
-            <p className="text-sm text-gray-600">Victoria's official food community</p>
-            <a 
-              href="https://www.instagram.com/foodio.victoria" 
-              target="_blank" 
+        {/* Instagram Accounts Carousel */}
+        <div className="mb-3">
+          <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
+            {/* Foodio Victoria - Official Account */}
+            <a
+              href="https://www.instagram.com/foodio.victoria"
+              target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-blue-600 hover:underline flex items-center space-x-1"
+              className="flex-shrink-0 text-center"
             >
-              <span>@foodio.victoria</span>
-              <ExternalLink className="w-3 h-3" />
+              <div className="relative">
+                <img
+                  src="/attached_assets/Foodio QR_1754952556280.png"
+                  alt="@foodio.victoria"
+                  className="w-16 h-16 rounded-full object-cover border-2 border-blue-300"
+                />
+                <CheckCircle className="absolute -bottom-1 -right-1 w-5 h-5 text-blue-500 bg-white rounded-full" />
+              </div>
+              <p className="text-xs mt-1 max-w-[64px] truncate font-medium">
+                @foodio.victoria
+              </p>
             </a>
+
+            {/* Featured Content Creators */}
+            {contentCreators && contentCreators.length > 0 && (
+              <>
+                {contentCreators.map((creator: any) => (
+                  <a
+                    key={creator.id}
+                    href={creator.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-shrink-0 text-center"
+                  >
+                    <div className="relative">
+                      <img
+                        src={creator.profileImageUrl}
+                        alt={creator.instagramHandle}
+                        className="w-16 h-16 rounded-full object-cover border-2 border-purple-300"
+                      />
+                      {creator.isVerified && (
+                        <CheckCircle className="absolute -bottom-1 -right-1 w-5 h-5 text-blue-500 bg-white rounded-full" />
+                      )}
+                    </div>
+                    <p className="text-xs mt-1 max-w-[64px] truncate font-medium">
+                      {creator.instagramHandle}
+                    </p>
+                  </a>
+                ))}
+              </>
+            )}
           </div>
         </div>
 
-        {/* Content Creator Carousel */}
-        {contentCreators && contentCreators.length > 0 && (
-          <div className="mb-3">
-            <p className="text-xs text-gray-500 mb-2 font-medium">Featured Victoria Food Creators</p>
-            <div className="flex space-x-3 overflow-x-auto pb-2 scrollbar-hide">
-              {contentCreators.map((creator: any) => (
-                <a
-                  key={creator.id}
-                  href={creator.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-shrink-0 text-center"
-                >
-                  <div className="relative">
-                    <img
-                      src={creator.profileImageUrl}
-                      alt={creator.displayName}
-                      className="w-14 h-14 rounded-full object-cover border-2 border-purple-300"
-                    />
-                    {creator.isVerified && (
-                      <CheckCircle className="absolute -bottom-1 -right-1 w-4 h-4 text-blue-500 bg-white rounded-full" />
-                    )}
-                  </div>
-                  <p className="text-xs mt-1 max-w-[56px] truncate font-medium">
-                    {creator.displayName.split(' ')[0]}
-                  </p>
-                  <p className="text-xs text-gray-500 max-w-[56px] truncate">
-                    {creator.creatorType}
-                  </p>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* Page Header */}
+        <div className="flex items-center space-x-2 mt-4 mb-3">
+          <h1 className="text-xl font-bold">Foodies</h1>
+        </div>
         
         {/* Stats - Real Instagram Data from @foodio.victoria */}
         <div className="flex justify-around text-center border-t border-gray-100 pt-3">
