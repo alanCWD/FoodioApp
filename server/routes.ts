@@ -1404,36 +1404,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/instagram/test', async (req, res) => {
-    console.log('=== Instagram Alternative Test Endpoint ===');
+    console.log('=== Multi-API Instagram Test ===');
     try {
+      // Test Instagram Basic Display API first (simpler auth)
+      const { instagramBasicApi } = await import('./instagramBasicApi.js');
+      const basicResult = await instagramBasicApi.testBasicConnection();
+      
+      // Test Facebook Business API as fallback
       const { testFacebookPageAccess } = await import('./facebookPageTest.js');
-      const result = await testFacebookPageAccess();
+      const businessResult = await testFacebookPageAccess();
       
-      // Check if any test was successful
-      const directSuccess = result.tests.direct_instagram?.success;
-      const hasInstagramProfile = !!result.instagram_profile;
+      // Check which approach worked
+      const basicSuccess = basicResult.success;
+      const businessSuccess = businessResult.tests?.direct_instagram?.success;
       
-      res.json({
-        connected: directSuccess || hasInstagramProfile,
-        message: (directSuccess || hasInstagramProfile) 
-          ? 'Instagram Business API connection successful' 
-          : 'Instagram API connection failed - may need page permissions',
-        profile: hasInstagramProfile ? {
-          username: result.instagram_profile.username,
-          followers: result.instagram_profile.followers_count,
-          following: result.instagram_profile.follows_count,
-          posts: result.instagram_profile.media_count
-        } : null,
-        test_results: result,
-        endpoint_version: 'FACEBOOK_PAGE_TEST'
-      });
+      if (basicSuccess) {
+        res.json({
+          connected: true,
+          message: 'Instagram Basic Display API connection successful',
+          profile: {
+            username: basicResult.profile?.username || 'foodio.victoria',
+            followers: null, // Basic API doesn't provide follower count
+            following: null,
+            posts: null
+          },
+          api_type: 'Instagram Basic Display',
+          test_results: { basic: basicResult, business: businessResult },
+          endpoint_version: 'MULTI_API_TEST'
+        });
+      } else if (businessSuccess) {
+        res.json({
+          connected: true,
+          message: 'Instagram Business API connection successful',
+          profile: {
+            username: businessResult.instagram_profile.username,
+            followers: businessResult.instagram_profile.followers_count,
+            following: businessResult.instagram_profile.follows_count,
+            posts: businessResult.instagram_profile.media_count
+          },
+          api_type: 'Instagram Business',
+          test_results: { basic: basicResult, business: businessResult },
+          endpoint_version: 'MULTI_API_TEST'
+        });
+      } else {
+        res.json({
+          connected: false,
+          message: 'Both Instagram APIs failed - Facebook app may be restricted',
+          error: 'Facebook Login unavailable - app in review or restricted',
+          test_results: { basic: basicResult, business: businessResult },
+          endpoint_version: 'MULTI_API_TEST'
+        });
+      }
     } catch (error) {
       console.error('Instagram API test failed:', error);
       res.status(500).json({
         connected: false,
         message: 'Instagram API test failed',
         error: error instanceof Error ? error.message : 'Unknown error',
-        endpoint_version: 'FACEBOOK_PAGE_TEST'
+        endpoint_version: 'MULTI_API_TEST'
       });
     }
   });
