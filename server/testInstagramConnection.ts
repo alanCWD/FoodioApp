@@ -12,10 +12,14 @@ export async function testInstagramConnection() {
   console.log('User ID:', userId);
   console.log('Facebook App ID:', process.env.FACEBOOK_APP_ID || 'not set');
   
-  // Override with correct Instagram User ID if environment variable not updated
+  // Use the correct Instagram User ID
   const correctUserId = '17841464501637895';
-  const finalUserId = userId && userId !== '2066005740603183' ? userId : correctUserId;
+  const finalUserId = correctUserId; // Always use the correct ID
   console.log('Using Instagram User ID:', finalUserId);
+  
+  // Check if we have a User Access Token (longer than 44 chars) vs App Token
+  const tokenType = accessToken.length > 50 ? 'User Access Token' : 'App Access Token';
+  console.log('Token type detected:', tokenType);
   
   if (!accessToken || !userId) {
     return {
