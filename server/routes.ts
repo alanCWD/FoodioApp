@@ -1404,18 +1404,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/instagram/test', async (req, res) => {
-    console.log('=== NEW Instagram Test Endpoint Called ===');
+    console.log('=== Instagram Alternative Test Endpoint ===');
     try {
-      const { testInstagramConnection } = await import('./testInstagramConnection.js');
-      const result = await testInstagramConnection();
+      const { testFacebookPageAccess } = await import('./facebookPageTest.js');
+      const result = await testFacebookPageAccess();
+      
+      // Check if any test was successful
+      const directSuccess = result.tests.direct_instagram?.success;
+      const hasInstagramProfile = !!result.instagram_profile;
       
       res.json({
-        connected: result.success,
-        message: result.success ? 'Instagram Business API connection successful' : 'Instagram API connection failed',
-        profile: result.success ? result.summary : null,
-        error: result.success ? null : result.error,
-        details: result.details || null,
-        endpoint_version: 'NEW_SIMPLIFIED_TEST'
+        connected: directSuccess || hasInstagramProfile,
+        message: (directSuccess || hasInstagramProfile) 
+          ? 'Instagram Business API connection successful' 
+          : 'Instagram API connection failed - may need page permissions',
+        profile: hasInstagramProfile ? {
+          username: result.instagram_profile.username,
+          followers: result.instagram_profile.followers_count,
+          following: result.instagram_profile.follows_count,
+          posts: result.instagram_profile.media_count
+        } : null,
+        test_results: result,
+        endpoint_version: 'FACEBOOK_PAGE_TEST'
       });
     } catch (error) {
       console.error('Instagram API test failed:', error);
@@ -1423,7 +1433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         connected: false,
         message: 'Instagram API test failed',
         error: error instanceof Error ? error.message : 'Unknown error',
-        endpoint_version: 'NEW_SIMPLIFIED_TEST'
+        endpoint_version: 'FACEBOOK_PAGE_TEST'
       });
     }
   });
