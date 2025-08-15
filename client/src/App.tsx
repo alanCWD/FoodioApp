@@ -69,6 +69,7 @@ function Router() {
           <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
           <Route path="/vendasta-setup" component={VendastaSetup} />
+          <Route path="/instagram-setup" component={lazy(() => import('./pages/instagram-setup'))} />
 
           <Route component={NotFound} />
         </>

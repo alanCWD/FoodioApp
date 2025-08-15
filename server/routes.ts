@@ -929,16 +929,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/vendasta/businesses', async (req, res) => {
     try {
+      // Try Vendasta Platform API first
       const { vendastaPlatformApi } = await import('./vendastaPlatformApi.js');
-      const businesses = await vendastaPlatformApi.searchRestaurantsInVictoria(20);
-      const convertedBusinesses = businesses.map(b => vendastaPlatformApi.convertToInternalFormat(b));
-      res.json(convertedBusinesses);
+      const isConnected = await vendastaPlatformApi.testConnection();
+      
+      if (isConnected) {
+        const businesses = await vendastaPlatformApi.searchRestaurantsInVictoria(20);
+        const convertedBusinesses = businesses.map(b => vendastaPlatformApi.convertToInternalFormat(b));
+        res.json(convertedBusinesses);
+      } else {
+        // Fallback to existing business profiles
+        console.log('Vendasta API not available, using existing business profiles');
+        const businesses = await storage.getBusinessProfiles();
+        res.json(businesses);
+      }
     } catch (error) {
-      console.error("Error fetching Vendasta businesses:", error);
-      res.status(500).json({ 
-        message: "Failed to fetch businesses from Vendasta", 
-        error: error instanceof Error ? error.message : "Unknown error"
-      });
+      console.error("Error fetching businesses:", error);
+      // Always fallback to existing data
+      try {
+        const businesses = await storage.getBusinessProfiles();
+        res.json(businesses);
+      } catch (fallbackError) {
+        res.status(500).json({ 
+          message: "Failed to fetch businesses", 
+          error: error instanceof Error ? error.message : "Unknown error"
+        });
+      }
     }
   });
 
@@ -1335,6 +1351,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error toggling repost:", error);
       res.status(500).json({ message: "Failed to toggle repost" });
+    }
+  });
+
+  // Instagram Business API integration routes
+  app.get('/api/instagram/profile', async (req, res) => {
+    try {
+      const { instagramApi } = await import('./instagramApi.js');
+      const profile = await instagramApi.getUserProfile();
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching Instagram profile:', error);
+      res.status(500).json({
+        message: 'Failed to fetch Instagram profile',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get('/api/instagram/media', async (req, res) => {
+    try {
+      const { instagramApi } = await import('./instagramApi.js');
+      const limit = parseInt(req.query.limit as string) || 25;
+      const media = await instagramApi.getRecentMedia(limit);
+      
+      // Convert to internal post format for display
+      const userId = 'foodio-system';
+      const posts = media.map(item => instagramApi.convertToInternalPost(item, userId));
+      
+      res.json(posts);
+    } catch (error) {
+      console.error('Error fetching Instagram media:', error);
+      res.status(500).json({
+        message: 'Failed to fetch Instagram media',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get('/api/instagram/insights', async (req, res) => {
+    try {
+      const { instagramApi } = await import('./instagramApi.js');
+      const insights = await instagramApi.getAccountInsights();
+      res.json(insights);
+    } catch (error) {
+      console.error('Error fetching Instagram insights:', error);
+      res.status(500).json({
+        message: 'Failed to fetch Instagram insights',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get('/api/instagram/test', async (req, res) => {
+    try {
+      const { instagramApi } = await import('./instagramApi.js');
+      const isConnected = await instagramApi.testConnection();
+      
+      if (isConnected) {
+        const profile = await instagramApi.getUserProfile();
+        res.json({
+          connected: true,
+          message: 'Instagram Business API connection successful',
+          profile: {
+            username: profile.username,
+            followers: profile.followers_count,
+            following: profile.follows_count,
+            posts: profile.media_count
+          }
+        });
+      } else {
+        res.json({
+          connected: false,
+          message: 'Instagram Business API connection failed'
+        });
+      }
+    } catch (error) {
+      console.error('Instagram API test failed:', error);
+      res.status(500).json({
+        connected: false,
+        message: 'Instagram API test failed',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 

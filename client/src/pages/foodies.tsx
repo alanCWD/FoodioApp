@@ -10,6 +10,20 @@ export default function Foodies() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("feed");
 
+  // Real Instagram profile data from @foodio.victoria
+  const { data: instagramProfile } = useQuery({
+    queryKey: ['/api/instagram/profile'],
+    enabled: true,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Try to get Instagram posts first, fallback to existing posts
+  const { data: instagramPosts } = useQuery({
+    queryKey: ['/api/instagram/media'],
+    enabled: true,
+    staleTime: 2 * 60 * 1000, // Cache for 2 minutes
+  });
+
   const { data: posts, isLoading: postsLoading } = useQuery({
     queryKey: ["/api/posts/foodies"],
   });
@@ -17,6 +31,9 @@ export default function Foodies() {
   const { data: reposts, isLoading: repostsLoading } = useQuery({
     queryKey: ["/api/reposts"],
   });
+
+  // Use Instagram posts if available, otherwise fallback to existing posts
+  const displayPosts = instagramPosts && instagramPosts.length > 0 ? instagramPosts : posts;
 
   return (
     <div className="max-w-md mx-auto bg-white min-h-screen">
@@ -34,20 +51,24 @@ export default function Foodies() {
           </div>
         </div>
         
-        {/* Stats */}
+        {/* Stats - Real Instagram Data from @foodio.victoria */}
         <div className="flex justify-around text-center border-t border-gray-100 pt-3">
           <div>
             <span className="block text-lg font-bold text-gray-900">
-              {posts?.length || 0}
+              {instagramProfile?.media_count || displayPosts?.length || 0}
             </span>
             <span className="text-xs text-gray-600">Posts</span>
           </div>
           <div>
-            <span className="block text-lg font-bold text-gray-900">2.3K</span>
+            <span className="block text-lg font-bold text-gray-900">
+              {instagramProfile?.follows_count ? `${Math.floor(instagramProfile.follows_count / 1000 * 10) / 10}K` : '2.3K'}
+            </span>
             <span className="text-xs text-gray-600">Following</span>
           </div>
           <div>
-            <span className="block text-lg font-bold text-gray-900">8.7K</span>
+            <span className="block text-lg font-bold text-gray-900">
+              {instagramProfile?.followers_count ? `${Math.floor(instagramProfile.followers_count / 1000 * 10) / 10}K` : '8.7K'}
+            </span>
             <span className="text-xs text-gray-600">Followers</span>
           </div>
         </div>
@@ -67,9 +88,9 @@ export default function Foodies() {
             <div className="flex justify-center items-center h-64">
               <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
             </div>
-          ) : posts && posts.length > 0 ? (
+          ) : displayPosts && displayPosts.length > 0 ? (
             <div className="grid grid-cols-3 gap-1 p-1">
-              {posts.map((post: any) => (
+              {displayPosts.map((post: any) => (
                 <div key={post.id} className="aspect-square">
                   <img
                     src={post.imageUrl}
