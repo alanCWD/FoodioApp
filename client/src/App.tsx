@@ -21,6 +21,7 @@ import VideoCallback from "@/pages/video-callback";
 import YouTubeEmbedGenerator from "@/pages/youtube-embed-generator";
 import Foodies from "@/pages/foodies";
 import AuthTest from "@/pages/auth-test";
+import Reposts from "@/pages/reposts";
 
 const TestVocalVideo = lazy(() => import("@/pages/test-vocalvideo"));
 
@@ -66,6 +67,7 @@ function Router() {
           <Route path="/youtube-embed" component={YouTubeEmbedGenerator} />
           <Route path="/test-vocalvideo" component={TestVocalVideo} />
           <Route path="/foodies" component={Foodies} />
+          <Route path="/reposts" component={Reposts} />
           <Route component={NotFound} />
         </>
       )}

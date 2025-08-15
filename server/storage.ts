@@ -93,6 +93,7 @@ export interface IStorage {
   unrepostPost(userId: string, postId: string): Promise<void>;
   getRepost(userId: string, postId: string): Promise<Repost | undefined>;
   getRepostCount(postId: string): Promise<number>;
+  getAllReposts(): Promise<any[]>;
   
   // Search operations
   searchUsers(query: string): Promise<User[]>;
@@ -1283,6 +1284,65 @@ export class DatabaseStorage implements IStorage {
       .where(eq(reposts.postId, postId));
     
     return result[0]?.count || 0;
+  }
+
+  async getAllReposts(): Promise<any[]> {
+    // Get all reposts with user info and post details
+    const repostQuery = await db
+      .select()
+      .from(reposts)
+      .innerJoin(users, eq(reposts.userId, users.id))
+      .innerJoin(posts, eq(reposts.postId, posts.id))
+      .orderBy(desc(reposts.createdAt));
+
+    // Transform the data to include nested user info for original posts
+    const transformedReposts = await Promise.all(
+      repostQuery.map(async (row) => {
+        // Get the original post author's info
+        const [postAuthor] = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, row.posts.userId));
+
+        return {
+          id: row.reposts.id,
+          userId: row.reposts.userId,
+          postId: row.reposts.postId,
+          repostNote: row.reposts.repostNote,
+          createdAt: row.reposts.createdAt,
+          user: {
+            id: row.users.id,
+            firstName: row.users.firstName,
+            lastName: row.users.lastName,
+            profileImageUrl: row.users.profileImageUrl,
+          },
+          originalPost: {
+            id: row.posts.id,
+            userId: row.posts.userId,
+            imageUrl: row.posts.imageUrl,
+            caption: row.posts.caption,
+            location: row.posts.location,
+            cuisineType: row.posts.cuisineType,
+            hashtags: row.posts.hashtags,
+            likesCount: row.posts.likesCount,
+            commentsCount: row.posts.commentsCount,
+            repostsCount: row.posts.repostsCount,
+            createdAt: row.posts.createdAt,
+            isLiked: false, // Default for now
+            isSaved: false, // Default for now
+            isReposted: false, // Default for now
+            user: {
+              id: postAuthor?.id,
+              firstName: postAuthor?.firstName,
+              lastName: postAuthor?.lastName,
+              profileImageUrl: postAuthor?.profileImageUrl,
+            }
+          }
+        };
+      })
+    );
+
+    return transformedReposts;
   }
 }
 

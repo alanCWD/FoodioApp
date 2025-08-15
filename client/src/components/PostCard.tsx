@@ -138,7 +138,7 @@ export function PostCard({ post, currentUserId }: PostCardProps) {
       
       toast({
         title: "Success",
-        description: result.isReposted ? "Post shared to your followers!" : "Post unshared",
+        description: result.isReposted ? "Post shared to the community!" : "Post unshared",
       });
     } catch (error) {
       toast({

@@ -1177,6 +1177,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all reposts for the community feed
+  app.get("/api/reposts", async (req, res) => {
+    try {
+      const reposts = await storage.getAllReposts();
+      res.json(reposts);
+    } catch (error) {
+      console.error("Error fetching reposts:", error);
+      res.status(500).json({ message: "Failed to fetch reposts" });
+    }
+  });
+
   // Repost/unrepost a post
   app.post("/api/posts/:id/repost", isAuthenticated, async (req, res) => {
     try {
