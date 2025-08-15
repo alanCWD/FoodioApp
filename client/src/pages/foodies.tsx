@@ -63,8 +63,8 @@ export default function Foodies() {
                 />
                 <CheckCircle className="absolute -bottom-1 -right-1 w-5 h-5 text-blue-500 bg-white rounded-full" />
               </div>
-              <p className="text-xs mt-1 max-w-[64px] font-medium leading-tight text-center">
-                @foodio.<br />victoria
+              <p className="text-[10px] mt-1 max-w-[64px] font-medium leading-tight text-center">
+                @foodio.victoria
               </p>
             </a>
 
@@ -89,19 +89,8 @@ export default function Foodies() {
                         <CheckCircle className="absolute -bottom-1 -right-1 w-5 h-5 text-blue-500 bg-white rounded-full" />
                       )}
                     </div>
-                    <p className="text-xs mt-1 max-w-[64px] font-medium leading-tight text-center whitespace-pre-line">
-                      {creator.instagramHandle.includes('victoria') 
-                        ? creator.instagramHandle.replace('victoria', '\nvictoria')
-                        : creator.instagramHandle.includes('taste') 
-                          ? creator.instagramHandle.replace('taste', '\ntaste')
-                        : creator.instagramHandle.includes('chef_') 
-                          ? creator.instagramHandle.replace('chef_', 'chef_\n')
-                        : creator.instagramHandle.includes('flavour') 
-                          ? creator.instagramHandle.replace('flavour', '\nflavour')
-                        : creator.instagramHandle.length > 12 
-                          ? creator.instagramHandle.slice(0, Math.ceil(creator.instagramHandle.length/2)) + '\n' + creator.instagramHandle.slice(Math.ceil(creator.instagramHandle.length/2))
-                          : creator.instagramHandle
-                      }
+                    <p className="text-[10px] mt-1 max-w-[64px] font-medium leading-tight text-center">
+                      {creator.instagramHandle}
                     </p>
                   </a>
                 ))}
@@ -146,7 +135,7 @@ export default function Foodies() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 bg-gray-100 mx-2 mt-4 rounded-lg">
+        <TabsList className="grid w-[calc(100%-8px)] grid-cols-3 bg-gray-100 mx-1 mt-4 rounded-lg">
           <TabsTrigger value="feed" className="rounded-md">Feed</TabsTrigger>
           <TabsTrigger value="reels" className="rounded-md">Reels</TabsTrigger>
           <TabsTrigger value="reposts" className="rounded-md">Reposts</TabsTrigger>
