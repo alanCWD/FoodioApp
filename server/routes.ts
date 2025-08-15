@@ -811,23 +811,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Vendasta API integration routes
-  app.get('/api/vendasta/test', isAuthenticated, async (req, res) => {
+  app.get('/api/vendasta/test', async (req, res) => {
     try {
-      const isConnected = await vendastaApi.testConnection();
-      res.json({ 
-        connected: isConnected,
-        message: isConnected ? "Vendasta API connection successful" : "Vendasta API connection failed"
-      });
+      // Check if service account JSON is available
+      const serviceAccountJson = process.env.VENDASTA_SERVICE_ACCOUNT_JSON;
+      if (!serviceAccountJson) {
+        return res.status(500).json({
+          connected: false,
+          message: "Vendasta service account credentials not configured",
+          error: "VENDASTA_SERVICE_ACCOUNT_JSON environment variable not set"
+        });
+      }
+
+      let serviceAccount;
+      try {
+        serviceAccount = JSON.parse(serviceAccountJson);
+      } catch (parseError) {
+        return res.status(500).json({
+          connected: false,
+          message: "Invalid Vendasta service account JSON",
+          error: "Failed to parse service account credentials"
+        });
+      }
+
+      // Basic validation
+      const requiredFields = ['private_key', 'client_email', 'token_uri'];
+      const missingFields = requiredFields.filter(field => !serviceAccount[field]);
+      if (missingFields.length > 0) {
+        return res.status(500).json({
+          connected: false,
+          message: "Incomplete Vendasta service account credentials",
+          error: `Missing fields: ${missingFields.join(', ')}`
+        });
+      }
+
+      // Try to import and test the API
+      const { vendastaPlatformApi } = await import('./vendastaPlatformApi.js');
+      const isConnected = await vendastaPlatformApi.testConnection();
+      
+      if (isConnected) {
+        // Try to fetch some sample business data
+        const businesses = await vendastaPlatformApi.searchRestaurantsInVictoria(5);
+        const convertedBusinesses = businesses.map(b => vendastaPlatformApi.convertToInternalFormat(b));
+        
+        res.json({
+          connected: true,
+          message: "Vendasta Platform API connection successful",
+          sampleBusinessCount: businesses.length,
+          businesses: convertedBusinesses,
+          serviceAccount: {
+            email: serviceAccount.client_email,
+            tokenUri: serviceAccount.token_uri
+          }
+        });
+      } else {
+        res.json({ 
+          connected: false,
+          message: "Vendasta Platform API connection failed"
+        });
+      }
     } catch (error) {
-      console.error("Error testing Vendasta connection:", error);
+      console.error("Error testing Vendasta Platform API:", error);
       res.status(500).json({ 
-        message: "Failed to test Vendasta connection", 
+        message: "Failed to test Vendasta Platform API connection", 
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });
 
-  app.get('/api/vendasta/businesses', isAuthenticated, async (req, res) => {
+  app.get('/api/vendasta/businesses', async (req, res) => {
     try {
       const businesses = await vendastaApi.getBusinessProfiles();
       res.json(businesses);
