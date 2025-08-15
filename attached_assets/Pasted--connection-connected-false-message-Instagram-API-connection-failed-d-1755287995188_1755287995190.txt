@@ -1,0 +1,75 @@
+{
+  "connection": {
+    "connected": false,
+    "message": "Instagram API connection failed",
+    "debug": {
+      "token_length": 44,
+      "tests": {
+        "token_introspection": {
+          "status": 200,
+          "data": {
+            "data": {
+              "app_id": "2066005740603183",
+              "type": "APP",
+              "application": "Foodio",
+              "is_valid": true,
+              "scopes": []
+            }
+          }
+        },
+        "me_basic": {
+          "status": 400,
+          "data": {
+            "error": {
+              "message": "An active access token must be used to query information about the current user.",
+              "type": "OAuthException",
+              "code": 2500,
+              "fbtrace_id": "AWJGhNpx06GK4CLuec7Yb_f"
+            }
+          }
+        },
+        "me_fields": {
+          "status": 400,
+          "data": {
+            "error": {
+              "message": "An active access token must be used to query information about the current user.",
+              "type": "OAuthException",
+              "code": 2500,
+              "fbtrace_id": "AXOdpGUDDKMxP2EnEZ3SioM"
+            }
+          }
+        },
+        "pages": {
+          "status": 400,
+          "data": {
+            "error": {
+              "message": "An active access token must be used to query information about the current user.",
+              "type": "OAuthException",
+              "code": 2500,
+              "fbtrace_id": "Afd4vAE2uPy1mzJsB64wlF2"
+            }
+          }
+        },
+        "direct_instagram": {
+          "status": 400,
+          "data": {
+            "error": {
+              "message": "(#100) Tried accessing nonexisting field (username) on node type (Application)",
+              "type": "OAuthException",
+              "code": 100,
+              "fbtrace_id": "AMEka3L_lbopfIMoiq9yMy3"
+            }
+          },
+          "tried_account_id": "2066005740603183"
+        }
+      }
+    },
+    "direct_approach": {
+      "success": false,
+      "error": "Account API error: 400 Bad Request",
+      "account_id_tried": "2066005740603183"
+    },
+    "profile": null
+  },
+  "error": "Connection failed"
+}

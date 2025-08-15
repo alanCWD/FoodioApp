@@ -1404,33 +1404,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/instagram/test', async (req, res) => {
+    console.log('=== NEW Instagram Test Endpoint Called ===');
     try {
-      const { instagramDebugger } = await import('./instagramDebug.js');
-      
-      // Run comprehensive debug tests
-      const debugResults = await instagramDebugger.debugToken();
-      
-      // Try direct approach
-      const directResults = await instagramDebugger.getInstagramDataDirect();
+      const { testInstagramConnection } = await import('./testInstagramConnection.js');
+      const result = await testInstagramConnection();
       
       res.json({
-        connected: directResults.success,
-        message: directResults.success ? 'Instagram API connection successful' : 'Instagram API connection failed',
-        debug: debugResults,
-        direct_approach: directResults,
-        profile: directResults.success ? {
-          username: directResults.account?.username,
-          followers: directResults.account?.followers_count,
-          following: directResults.account?.follows_count,
-          posts: directResults.account?.media_count
-        } : null
+        connected: result.success,
+        message: result.success ? 'Instagram Business API connection successful' : 'Instagram API connection failed',
+        profile: result.success ? result.summary : null,
+        error: result.success ? null : result.error,
+        details: result.details || null,
+        endpoint_version: 'NEW_SIMPLIFIED_TEST'
       });
     } catch (error) {
       console.error('Instagram API test failed:', error);
       res.status(500).json({
         connected: false,
         message: 'Instagram API test failed',
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
+        endpoint_version: 'NEW_SIMPLIFIED_TEST'
       });
     }
   });

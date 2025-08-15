@@ -8,7 +8,7 @@ export class InstagramDebugger {
   private baseUrl = 'https://graph.facebook.com/v18.0';
 
   constructor() {
-    this.accessToken = process.env.INSTAGRAM_BUSINESS_ACCESS_TOKEN || '';
+    this.accessToken = process.env.INSTAGRAM_ACCESS_TOKEN || '';
   }
 
   async debugToken(): Promise<any> {
@@ -87,21 +87,33 @@ export class InstagramDebugger {
     return results;
   }
 
-  // Simplified approach: try the account ID directly
+  // Direct approach using provided Instagram User ID
   async getInstagramDataDirect(): Promise<any> {
-    const accountId = this.accessToken.split('|')[0];
+    const accountId = process.env.INSTAGRAM_USER_ID || '';
+    
+    if (!accountId) {
+      return {
+        success: false,
+        error: 'Instagram User ID not configured'
+      };
+    }
     
     try {
-      // Get basic account info
+      console.log(`Testing Instagram API with User ID: ${accountId} and token length: ${this.accessToken.length}`);
+      
+      // Get basic account info using provided Instagram User ID
       const accountResponse = await fetch(
         `${this.baseUrl}/${accountId}?fields=id,username,account_type,media_count,followers_count,follows_count,name,biography,website&access_token=${this.accessToken}`
       );
 
       if (!accountResponse.ok) {
+        const errorText = await accountResponse.text();
+        console.error('Instagram API Error:', accountResponse.status, errorText);
         throw new Error(`Account API error: ${accountResponse.status} ${accountResponse.statusText}`);
       }
 
       const accountData = await accountResponse.json();
+      console.log('Instagram account data retrieved:', accountData.username, 'followers:', accountData.followers_count);
 
       // Get recent media
       const mediaResponse = await fetch(
@@ -111,6 +123,9 @@ export class InstagramDebugger {
       let mediaData = null;
       if (mediaResponse.ok) {
         mediaData = await mediaResponse.json();
+        console.log('Instagram media retrieved:', mediaData.data?.length, 'items');
+      } else {
+        console.warn('Media fetch failed:', mediaResponse.status);
       }
 
       return {
@@ -119,6 +134,7 @@ export class InstagramDebugger {
         success: true
       };
     } catch (error) {
+      console.error('Instagram API Error:', error);
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
