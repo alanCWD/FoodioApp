@@ -43,6 +43,10 @@ export const users = pgTable("users", {
   instagramHandle: varchar("instagram_handle"), // Connected Instagram account
   instagramUrl: varchar("instagram_url"), // Direct link to Instagram page
   instagramConnected: boolean("instagram_connected").default(false),
+  isContentCreator: boolean("is_content_creator").default(false),
+  creatorType: varchar("creator_type"), // "foodie", "chef", "blogger", "author"
+  vendastaBusinessId: varchar("vendasta_business_id"),
+  cityCode: varchar("city_code").default("victoria"), // "victoria", "vancouver", "sidney"
   favoriteCuisines: text("favorite_cuisines").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -281,6 +285,30 @@ export const cityInstagramSettings = pgTable("city_instagram_settings", {
 export type CityInstagramSettings = typeof cityInstagramSettings.$inferSelect;
 export type InsertCityInstagramSettings = typeof cityInstagramSettings.$inferInsert;
 export const insertCityInstagramSettingsSchema = createInsertSchema(cityInstagramSettings);
+
+// Featured content creators for each city
+export const contentCreators = pgTable("content_creators", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  cityCode: varchar("city_code").notNull(),
+  displayName: varchar("display_name").notNull(),
+  instagramHandle: varchar("instagram_handle").notNull(),
+  instagramUrl: varchar("instagram_url").notNull(),
+  profileImageUrl: varchar("profile_image_url"),
+  bio: text("bio"),
+  creatorType: varchar("creator_type").notNull(), // "foodie", "chef", "blogger", "author"
+  followerCount: integer("follower_count"),
+  postCount: integer("post_count"),
+  isVerified: boolean("is_verified").default(false),
+  isFeatured: boolean("is_featured").default(false),
+  sortOrder: integer("sort_order").default(0),
+  lastSyncAt: timestamp("last_sync_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type ContentCreator = typeof contentCreators.$inferSelect;
+export type InsertContentCreator = typeof contentCreators.$inferInsert;
+export const insertContentCreatorSchema = createInsertSchema(contentCreators);
 
 // Admin users table for managing city settings
 export const adminUsers = pgTable("admin_users", {
