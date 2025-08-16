@@ -12,6 +12,33 @@ Features include location-based discovery, curated stories from recent posts, In
 
 Preferred communication style: Simple, everyday language.
 
+## Platform Roadmap
+
+Key improvement areas identified for continued development:
+
+### **High Priority**
+- Multi-city expansion (Vancouver, Toronto, Calgary)
+- Real data integration (Instagram API restoration, Vendasta partnership)  
+- Enhanced discovery (advanced search, map integration, personalized recommendations)
+- Social features (user profiles, following system, collections)
+- Business partnership program (restaurant dashboards, analytics, promotional tools)
+
+### **Medium Priority**  
+- Content creation tools (built-in camera, story templates, hashtag generator)
+- Events and community features (food events calendar, challenges, local news)
+- Mobile experience enhancements (PWA, push notifications, voice search)
+- Analytics and insights (engagement tracking, business intelligence)
+
+### **Technical Improvements**
+- Performance optimization (image optimization, caching, CDN)
+- Security and privacy (data encryption, privacy controls, content moderation)
+- API development (public API, webhooks, POS integration)
+
+### **Long-term Vision**
+- AI and machine learning (personalized algorithms, food recognition, sentiment analysis)
+- International expansion beyond Canada
+- Monetization features (premium subscriptions, sponsored content)
+
 ## Recent Changes
 
 ### January 13, 2025
